@@ -1,0 +1,95 @@
+/-
+Copyright (c) The Iris-Lean Contributors
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Michael Sammler, Alvin Tang
+Modified for Jingle from Iris-Lean (04b7689c). See NOTICE.
+-/
+module
+
+public import Jingle.ProofMode.Patterns.CasesPattern
+public import Jingle.ProofMode.Patterns.SelPattern
+
+public import Lean.Syntax
+
+@[expose] public section
+
+namespace Jingle.ProofMode
+open Lean
+
+declare_syntax_cat selPatFrame
+syntax selPat : selPatFrame
+/-- Choose all hypothesis from the pure context for framing. -/
+syntax "$%" : selPatFrame
+/-- Choose a specific hypothesis from the pure context for framing. -/
+syntax "$%" noWs ident : selPatFrame
+/-- Choose all hypotheses in the intuitionistic context from framing. -/
+syntax "$#" : selPatFrame
+/-- Choose all hypotheses in the spatial context from framing. -/
+syntax "$∗" : selPatFrame
+
+declare_syntax_cat introPat
+
+syntax icasesPat : introPat
+/-- Introduce a modality, analogous to applying `imodintro`. -/
+syntax "!>" : introPat
+/-- Try to solve the goal using `itrivial`. -/
+syntax "//" : introPat
+/-- Apply simplification. -/
+syntax "/=" : introPat
+/-- Apply simplifcation (`/=`) and try solving the goal (`//`). -/
+syntax "//=" : introPat
+/-- Introduce all universal quantifiers. -/
+syntax "*" : introPat
+/-- Introduce all universal quantifiers, pure arrows and wands. -/
+syntax "**" : introPat
+/-- Introduces a pure proof goal, analogous to applying `ipureintro`. -/
+syntax "!%" : introPat
+/--
+  Given selection patterns `spats`, the introduction pattern `{ spats }`
+  *clears* the hypotheses chosen by `spats`. Prefix an element in the selection
+  patterns with `$` to *frame* the hypotheses instead.
+-/
+syntax "{" (colGt ppSpace selPatFrame)* ppSpace "}" : introPat
+
+inductive IntroPat
+  | intro (case : iCasesPat)
+  | trivial
+  | modintro
+  | simp
+  | simptrivial
+  | all
+  | allwand
+  | pureintro
+  /- Each selection pattern is paired with a Boolean value, which is `True` when
+     the selection target should be framed. -/
+  | clear (selPats : List <| Bool × SelPat)
+  deriving Inhabited
+
+/-- Parse the introduction patterns -/
+partial def IntroPat.parse (term : Syntax) : MacroM (Syntax × IntroPat) := do
+  match ← expandMacros term with
+  | `(introPat| $case:icasesPat) => return (term, .intro (← iCasesPat.parse case))
+  | `(introPat| //) => return (term, .trivial)
+  | `(introPat| !>) => return (term, .modintro)
+  | `(introPat| /=) => return (term, .simp)
+  | `(introPat| //=) => return (term, .simptrivial)
+  | `(introPat| *) => return (term, .all)
+  | `(introPat| **) => return (term, .allwand)
+  | `(introPat| !%) => return (term, .pureintro)
+  | `(introPat| { $spats:selPatFrame* }) => return (term, .clear (← spats.toList.mapM parseSelPats))
+  | _ => Macro.throwUnsupported
+  where parseSelPats (spat : TSyntax `selPatFrame) : MacroM <| Bool × SelPat := do
+    if spat.raw.isAntiquot then
+      return ⟨true, .ident ⟨spat.raw.getAntiquotTerm⟩⟩
+    else
+      match spat with
+      | `(selPatFrame| $spat:selPat) => return ⟨false, ← SelPat.parseOne spat⟩
+      | `(selPatFrame| $%$name:ident) => return ⟨true, .leanIdent name⟩
+      | `(selPatFrame| $%) => return ⟨true, .pure⟩
+      | `(selPatFrame| $#) => return ⟨true, .intuitionistic⟩
+      | `(selPatFrame| $∗) => return ⟨true, .spatial⟩
+      | _ => Macro.throwUnsupported
+
+end ProofMode
+
+end Jingle

@@ -1,0 +1,56 @@
+/-
+Copyright (c) The Iris-Lean Contributors
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Michael Sammler
+Modified for Jingle from Iris-Lean (04b7689c). See NOTICE.
+-/
+module
+
+import Jingle.ProofMode.Context
+public meta import Jingle.ProofMode.Tactics.Cases
+
+namespace Jingle.ProofMode
+open scoped Jingle.Internal
+
+public section
+open BI
+
+theorem ihave_assert [MoBI PROP] {A B C : PROP}
+    (h1 : A ∗ □ (B -∗ B) ⊢ C) : A ⊢ C := calc
+  _ ⊢ A ∧ <pers> (B -∗ B) :=
+      and_intro .rfl <| persistently_emp_intro.trans <| persistently_mono <| wand_intro emp_sep.1
+  _ ⊢ A ∗ □ (B -∗ B)      := persistently_and_intuitionistically_sep_right.1
+  _ ⊢ C                   := h1
+
+public meta section
+open Lean Elab Tactic Meta Qq
+
+/--
+  `ihave pat := pmt` brings `pmt : pmTerm` into the context and destructs it
+  with the case pattern `pat` without consuming the original hypotheses.
+-/
+macro "ihave " colGt pat:icasesPat " := " pmt:pmTerm : tactic =>
+  `(tactic | icases +keep $pmt with $pat)
+
+/--
+  `ihave pat : P $$ spat` asserts `P`, proves it with a subgoal built from the
+  specification pattern `spat` and destructs it with the case pattern `pat`.
+-/
+elab "ihave " colGt pat:icasesPat " : " P:term " $$ " spat:specPat : tactic => do
+  let spat ← liftMacroM <| SpecPat.parse spat
+  let pat ← liftMacroM <| iCasesPat.parse pat
+  ProofModeM.runTactic `ihave fun mvar { prop, hyps, goal, .. } => do
+  let P ← elabTermEnsuringTypeQ (← `(iprop($P))) prop
+  -- Establish `P` with `spat`
+  let ⟨_, hyps', p, A, pf⟩ ← iSpecializeCore hyps q(true) q(iprop($P -∗ $P))
+    goal [spat] (try_dup_context := pat.should_try_dup_context)
+  let pf2 ← iCasesCore hyps' goal pat p A
+  mvar.assign q(ihave_assert ($pf $pf2))
+
+end
+
+end
+
+end ProofMode
+
+end Jingle

@@ -1,0 +1,8 @@
+Iris-Lean — Copyright (c) 2022–2026 The Iris-Lean Contributors.
+Prior per-file copyright notices are preserved in this repository's git history (tag `copyright-notices`).
+
+The notice above is reproduced from https://github.com/leanprover-community/iris-lean.
+Jingle adapts portions of Iris/ at 04b7689c294bb1dd6401e2dd53b337871934ea47.
+The referenced historical tag belongs to the upstream repository.
+Modified files identify their provenance. The extraction and changes are
+described in docs/Upstream.md. Jingle is an independent project.
