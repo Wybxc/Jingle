@@ -50,6 +50,9 @@ theorem asEmpValid_2 {PROP} [bi : MoBI PROP] {P : PROP} (φ : Prop) {io}
     (inst : AsEmpValid .from φ io PROP bi P) : (⊢ P) → φ :=
   inst.as_emp_valid.right rfl
 
+/- Match the carrier and dictionary before the entailment. A client can
+project its BI from a richer class whose instance is still a metavariable
+in a polymorphic rule passed to iapply. -/
 @[ipm_class]
 class AsEmpValid0 (d : AsEmpValid.Direction) (io : InOut)
     (PROP : semiOutParamIPM io (Type _))

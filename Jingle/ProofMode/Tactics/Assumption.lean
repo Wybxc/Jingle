@@ -8,6 +8,7 @@ module
 
 import Jingle.ProofMode.Context
 public import Jingle.ProofMode.Tactics.Basic
+public meta import Jingle.ProofMode.Search
 
 namespace Jingle.ProofMode
 open scoped Jingle.Internal
@@ -33,15 +34,19 @@ elab "iassumption" : tactic => do
   if goal.isMVar then
     throwIPMError "goal is a mvar, use iaccu instead"
 
-  let some ⟨inst, e', _, out, ty, b, _, pf⟩ ←
-    hyps.removeG true fun _ _ b ty => do
-      ProofModeM.trySynthInstanceQ q(FromAssumption $b .in $ty $goal)
-    | throwIPMError "no matching assumption"
-  let _ : Q(FromAssumption $b .in $ty $goal) := inst
-  have : $out =Q iprop(□?$b $ty) := ⟨⟩
-  let .some _ ← trySynthInstanceQ q(TCOr (Affine $e') (Absorbing $goal))
-    | throwIPMError "context is not affine or goal is not absorbing"
-  mvar.assign q(assumption (Q := $goal) $pf)
+  -- A reusable match can leave a linear copy behind. Try spatial
+  -- hypotheses first and commit only when the residual context is legal.
+  let ids := hyps.spatialIVarIds .bottomToTop ++ hyps.intuitionisticIVarIds .bottomToTop
+  let result ← ProofModeM.firstMatch? ids fun id => do
+    let ⟨rest, _, _, ty, p, _, part⟩ := hyps.remove true id
+    let some _ ← ProofModeM.trySynthInstanceQ q(FromAssumption $p .in $ty $goal)
+      | return none
+    let .some _ ← trySynthInstanceQ q(TCOr (Affine $rest) (Absorbing $goal))
+      | return none
+    mvar.assign q(assumption (Q := $goal) $part)
+    return some ()
+  unless result.isSome do
+    throwIPMError "no matching assumption with a discardable remainder"
 
 macro_rules | `(tactic| itrivial) => `(tactic| (try iassumption) <;> done)
 

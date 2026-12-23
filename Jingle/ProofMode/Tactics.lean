@@ -3,7 +3,7 @@ Copyright (c) The Iris-Lean Contributors
 Released under Apache 2.0 license as described in the file LICENSE.
 Modified for Jingle from Iris-Lean (04b7689c). See NOTICE.
 -/
-/- A description of the tactics can be found in `tactics.md`. -/
+/- The guarded induction extension has a separate import. -/
 module
 
 public import Jingle.ProofMode.Tactics.Accu

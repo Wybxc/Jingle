@@ -26,6 +26,17 @@ Neither uses a program logic.
 * [Guarded induction](JingleTest/Guarded.lean) is an optional import.
 * [Noel](https://github.com/Wybxc/Noel) implements a later-free program logic and verification tactics on top of Jingle.
 
+## Extend a logic
+
+[Rules](JingleExamples/Rules.lean) registers a bundled predicate with `IntoSep` and `FromSep`
+and a borrowing modality with `FromModal` and `ElimModal`. The ordinary tactics use them immediately.
+[Search](JingleExamples/Search.lean) implements `isupply [HP HQ]` using the named context,
+a theorem and [backtracking](Jingle/ProofMode/Search.lean). Failed candidates leave no pending goals.
+
+[Linear](JingleExamples/Linear.lean) is an unfinished model of consumable units. Ten model
+laws in `counted` are marked `sorry`. Its client demonstrates the interface under those
+assumptions. Neither the library nor the other two examples import the unfinished model.
+
 ## Build
 
 Install [elan](https://github.com/leanprover/elan) and Git. Run `lake build` and `lake test`.

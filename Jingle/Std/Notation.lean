@@ -14,10 +14,7 @@ open Lean PrettyPrinter Delaborator
 public meta section
 
 /--
-  A generic delaborator for `Std.Tele.tforall`, `Std.Tele.texist`,
-  `BIBase.forall`, `BIBase.exist`, `BI.tforall` and `BI.texist`.
-  Unlike the notations in Iris-Rocq, there is no eta-expansion for
-  non-lambda expressions (e.g. `tforall Φ`). This intends to be consistent with Lean.
+  Collapse nested BI binders. Leave non-lambda expressions unexpanded.
 -/
 def delabQuant
     (arity : Nat) (fn : Term → DelabM Term)
@@ -28,7 +25,7 @@ def delabQuant
   -- No delaboration when `pp.explicit` is set as `true`
   guard <| !(← getPPOption getPPExplicit)
   withOverApp arity do
-    -- No delaboration for non-lambda expressions (e.g., `tforall Φ`)
+    -- No delaboration for non-lambda expressions (e.g., `all Φ`)
     guard (← SubExpr.getExpr).appArg!.isLambda
     SubExpr.withAppArg <| withBindingBodyUnusedName fun x => do
       let body ← fn (← delab)

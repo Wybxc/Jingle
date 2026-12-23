@@ -45,9 +45,9 @@ accidental exponential blow-ups.
 The `ipm_tactic_instance` attribute on a function of type `SynthTactic` declares a tactic that is
 used to solve synthesis problems for a given pattern. These tactics can call IPM synthesis
 recursively.
-See Tests/Instances.lean for examples.
+The programmatic API also supports explicit search in ProofModeM.
 
-The `#imp_synth` command allows testing ipm synthesis, similar to the `#synth` command.
+The `#ipm_synth` command allows testing ipm synthesis, similar to the `#synth` command.
 -/
 
 namespace Jingle.ProofMode

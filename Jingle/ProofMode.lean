@@ -13,6 +13,7 @@ public import Jingle.ProofMode.Modalities
 public import Jingle.ProofMode.ModalityInstances
 public import Jingle.ProofMode.Patterns
 public import Jingle.ProofMode.ProofModeM
+public import Jingle.ProofMode.Search
 public import Jingle.ProofMode.SolveSideCondition
 public import Jingle.ProofMode.SynthInstance
 public import Jingle.ProofMode.SynthInstanceAttr

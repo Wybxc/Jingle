@@ -51,6 +51,17 @@ theorem reuse [Persistence A] (P Q : A) : (□ P) ∗ Q ⊢ P ∗ Q ∗ P := by
   fail_if_success iclear HQ
   iframe ∗ #
 
+theorem preferSpatial [Persistence A] (P : A) : P ∗ □ P ⊢ P := by
+  iintro ⟨HP, #Hcopy⟩
+  iassumption
+
+theorem checkRemainder [Persistence A] (P Q : A) : P ∗ □ Q ⊢ Q ∗ P := by
+  iintro ⟨HP, #HQ⟩
+  fail_if_success (isplitl [HP]; iassumption)
+  isplitl []
+  · iassumption
+  · iassumption
+
 end
 
 /- A law with an inferred, richer BI record. The caller determines the BI

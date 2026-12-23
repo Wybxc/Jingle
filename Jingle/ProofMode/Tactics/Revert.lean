@@ -197,7 +197,7 @@ def checkDependentHyps {u} {prop : Q(Type $u)} {bi} {e : Q($prop)}
       let srcDecl ← srcId.getDecl
       return s!"• Lean hypothesis {ppHypName depDecl.userName} depends \
         on {ppHypName srcDecl.userName}"
-    let irisLines ← missingProofHyps.mapM fun ⟨depName, _, srcId⟩ => do
+    let hypLines ← missingProofHyps.mapM fun ⟨depName, _, srcId⟩ => do
       let srcDecl ← srcId.getDecl
       return s!"• Jingle hypothesis {ppHypName depName} depends on {ppHypName srcDecl.userName}"
 
@@ -234,7 +234,7 @@ def checkDependentHyps {u} {prop : Q(Type $u)} {bi} {e : Q($prop)}
     -- Log the error and attach the clickable suggestion
     throwIPMError "The following hypotheses depend on variables in \
       the `generalizing` clause but are not themselves included:\
-      \n{"\n".intercalate (leanLines ++ irisLines)}"
+      \n{"\n".intercalate (leanLines ++ hypLines)}"
 
 def iRevertCore (targets : List SelTarget) {u : Level} {prop: Q(Type $u)}
     {bi : Q(MoBI $prop)} {e : Q($prop)} (hyps : Hyps bi e) (goal: Q($prop))
