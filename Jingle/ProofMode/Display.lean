@@ -16,16 +16,12 @@ open Jingle.BI Qq
 open Lean Lean.Expr Lean.Meta Lean.PrettyPrinter.Delaborator Lean.PrettyPrinter.Delaborator.SubExpr
 
 /-!
-# IPM Proof State Display
+# Proof state display
 
-This file generates the state display for the Jingle proof mode. It is implemented as a
-delaborator for the function `entails'`. This function is definitionally equal to the `entails`
-predicate defined in `BI.BIBase`, its purpose is merely to serve as a marker for the delaboration
-function. The hypothesis of the entailment are diplayed with a leading `□` or `∗` depending on
-whether they are persistent or not.
-
-NOTE: Hypothesis are assumed to have a specific shape so they can be displayed correctly.
-In particular, hypothesis must have name annotations so they may be displayed appropiately.
+The marker `entails'` unfolds to `OrderOps.entails`. The delaborator reads
+the annotations on `Hyps` and prints reusable hypotheses with `□` and
+spatial hypotheses with `∗`. Construct the context through the operations
+on `Hyps` so names and identifiers survive each transformation.
 -/
 
 syntax proofHyp := ("□" <|> "∗") ident " : " term

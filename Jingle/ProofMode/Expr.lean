@@ -618,11 +618,11 @@ def parseProofGoal? (expr : Expr) : Option ProofGoal := do
   some { u, prop, bi, e, hyps, goal }
 
 /--
-  Parse a Jingle entailment (`entails` rather than `entails'`).
+  Parse a raw entailment and return its carrier, order, premise and conclusion.
 -/
 def parseEntails? (expr : Expr) : Option <| Expr × Expr × Expr × Expr :=
   match expr.consumeMData.appM? ``entails with
-  | some #[prop, bi, e, goal] => some ⟨prop, bi, e, goal⟩
+  | some #[prop, order, e, goal] => some ⟨prop, order, e, goal⟩
   | _ => none
 
 def ProofGoal.toExpr : ProofGoal → Expr

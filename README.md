@@ -1,5 +1,7 @@
 # Jingle
 
+[Design](docs/Design.md) · [Extension guide](docs/Extensions.md) · [Examples](JingleExamples) · [Proof status](docs/Design.md#proof-status)
+
 An extensible BI proof mode for Lean, inspired by [MoSeL](https://iris-project.org/pdfs/2018-icfp-mosel-final.pdf).
 
 ```lean
@@ -28,6 +30,7 @@ Neither uses a program logic.
 
 ## Extend a logic
 
+[Finite choices](JingleExamples/Finite.lean) use binder tactics with only a propositional BI.
 [Rules](JingleExamples/Rules.lean) registers a bundled predicate with `IntoSep` and `FromSep`
 and a borrowing modality with `FromModal` and `ElimModal`. The ordinary tactics use them immediately.
 [Search](JingleExamples/Search.lean) implements `isupply [HP HQ]` using the named context,
@@ -35,7 +38,7 @@ a theorem and [backtracking](Jingle/ProofMode/Search.lean). Failed candidates le
 
 [Linear](JingleExamples/Linear.lean) is an unfinished model of consumable units. Ten model
 laws across `counted` and `Quantified.bounds` are marked `sorry`. Its client demonstrates the interface under those
-assumptions. Neither the library nor the other two examples import the unfinished model.
+assumptions. Neither the library nor the other examples import the unfinished model.
 
 ## Build
 
