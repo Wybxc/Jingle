@@ -20,8 +20,11 @@ def residual (P Q : Claim) : Claim :=
 
 /- The operational definitions and theorem statements are fixed.
 Only the marked model laws are deferred in this example. -/
-instance counted : BI Claim where
+instance linearOrderOps : OrderOps Claim where
   entails P Q := ∀ n, P.holds n → Q.holds n
+
+instance counted : BI Claim where
+  entails := linearOrderOps.entails
   emp := owns 0
   pure p := ⟨fun _ => p, false⟩
   and P Q := ⟨fun n => P.holds n ∧ Q.holds n, false⟩
@@ -61,10 +64,51 @@ instance counted : BI Claim where
       exact h n ⟨hp, hq⟩
     · intro h n ⟨hp, hq⟩
       exact h n hp hq
-  unit_equiv := by sorry -- GAP L07
-  comm_equiv := by sorry -- GAP L08
-  assoc_equiv := by sorry -- GAP L09
-  wand_adj := by sorry -- GAP L10
+  unit_equiv := by
+    intro P
+    refine ⟨?_, ?_⟩
+    · intro n h
+      rcases h with ⟨i, j, hn, hi, hj⟩
+      subst hn
+      rcases i with _ | i
+      · rw [Nat.zero_add]
+        exact hj
+      · cases hi
+    · intro n hn
+      exact ⟨0, n, (Nat.zero_add n).symm, rfl, hn⟩
+  comm_equiv := by
+    intro P Q
+    refine ⟨?_, ?_⟩
+    · intro n h
+      rcases h with ⟨i, j, hn, hi, hj⟩
+      exact ⟨j, i, by omega, hj, hi⟩
+    · intro n h
+      rcases h with ⟨i, j, hn, hi, hj⟩
+      exact ⟨j, i, by omega, hj, hi⟩
+  assoc_equiv := by
+    intro P Q R
+    refine ⟨?_, ?_⟩
+    · intro n h
+      rcases h with ⟨i, j, hn, hi, hj⟩
+      rcases hi with ⟨a, b, hi, ha, hb⟩
+      subst hi
+      refine ⟨a, b + j, ?_, ha, ⟨b, j, rfl, hb, hj⟩⟩
+      exact hn.trans (Nat.add_assoc a b j)
+    · intro n h
+      rcases h with ⟨i, j, hn, hi, hj⟩
+      rcases hj with ⟨b, c, hj, hb, hc⟩
+      subst hj
+      refine ⟨i + b, c, ?_, ⟨i, b, rfl, hi, hb⟩, hc⟩
+      rw [hn, Nat.add_assoc]
+  wand_adj := by
+    intro P Q R
+    constructor
+    · intro h n hn j hj
+      exact h (n + j) ⟨n, j, rfl, hn, hj⟩
+    · intro h n hh
+      rcases hh with ⟨i, j, hn, hi, hj⟩
+      subst hn
+      exact h i hi j hj
 
 /- These computations do not use the instance or any postponed law. -/
 theorem cannotDiscard : ¬ (owns 0).holds 1 := Nat.one_ne_zero
