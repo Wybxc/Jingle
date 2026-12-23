@@ -31,10 +31,36 @@ instance counted : BI Claim where
   wand := residual
   refl := fun _ h => h
   trans h k := fun n hp => k n (h n hp)
-  pure_spec := by sorry -- GAP L03
-  and_spec := by sorry -- GAP L04
-  or_spec := by sorry -- GAP L05
-  imp_adj := by sorry -- GAP L06
+  pure_spec := by
+    intro p Q
+    constructor
+    · intro h pn P n _
+      exact h n pn
+    · intro h n pn
+      exact h pn (owns n) n rfl
+  and_spec := by
+    intro P Q R
+    constructor
+    · intro h
+      exact ⟨fun n hp => (h n hp).1, fun n hp => (h n hp).2⟩
+    · rintro ⟨hQ, hR⟩ n hp
+      exact ⟨hQ n hp, hR n hp⟩
+  or_spec := by
+    intro P Q R
+    constructor
+    · intro h
+      exact ⟨fun n hp => h n (Or.inl hp), fun n hp => h n (Or.inr hp)⟩
+    · rintro ⟨hP, hQ⟩ n hp
+      rcases hp with hp | hp
+      · exact hP n hp
+      · exact hQ n hp
+  imp_adj := by
+    intro P Q R
+    constructor
+    · intro h n hp hq
+      exact h n ⟨hp, hq⟩
+    · intro h n ⟨hp, hq⟩
+      exact h n hp hq
   unit_equiv := by sorry -- GAP L07
   comm_equiv := by sorry -- GAP L08
   assoc_equiv := by sorry -- GAP L09
@@ -71,8 +97,25 @@ namespace Quantified
 scoped instance bounds : Quantifiers Claim where
   meet S := ⟨fun n => ∀ P, S P → P.holds n, false⟩
   join S := ⟨fun n => ∃ P, S P ∧ P.holds n, false⟩
-  meet_spec := by sorry -- GAP L01
-  join_spec := by sorry -- GAP L02
+  meet_spec := by
+    intro P S
+    change (∀ n : Nat, P.holds n → ∀ Q : Claim, S Q → Q.holds n) ↔
+      (∀ Q : Claim, S Q → ∀ n : Nat, P.holds n → Q.holds n)
+    constructor
+    · intro h Q hQ n hn
+      exact h n hn Q hQ
+    · intro h n hn Q hQ
+      exact h Q hQ n hn
+  join_spec := by
+    intro S Q
+    change (∀ n : Nat, (∃ P : Claim, S P ∧ P.holds n) → Q.holds n) ↔
+      (∀ P : Claim, S P → ∀ n : Nat, P.holds n → Q.holds n)
+    constructor
+    · intro h P hP n hn
+      exact h n ⟨P, hP, hn⟩
+    · intro h n hn
+      rcases hn with ⟨P, hP, hn⟩
+      exact h P hP n hn
 
 theorem indexed (P : Nat → Claim) :
     (∃ n, P n) ∗ owns 1 ⊢ ∃ n, owns 1 ∗ P n := by
