@@ -80,6 +80,19 @@ A program logic defines its own state interpretation, WP, evaluation contexts, r
 
 The library, abstract clients and the independent counted-resource model have no proof holes. Its operations and statements are concrete, and the model proves all eight BI laws and both bound laws. Its model-dependent examples establish the intended interface. The tests of the raw count operations do not use these assumptions.
 
-[The source check](../scripts/check.py) rejects `sorry`, `admit`, explicit `axiom` declarations and all proof placeholders in project Lean sources, checks the package list and compiles the complete Lean fragments in the guides. [The Lean audit](../scripts/Audit.lean) follows transitive axioms through safe definitions, theorems and axiom declarations throughout the library, tests and examples. It permits only the standard Lean axioms (`propext`, `Quot.sound`, `Classical.choice`). The audit concerns proof dependencies. It does not verify the search algorithm for completeness or check the behavior of arbitrary metaprograms.
+CI runs `lake build --wfail` and `lake test --wfail`, then replays the compiled declarations with Lean's `leanchecker`. The [community axiom auditor](https://github.com/leanprover-community/axiom-audit/tree/v0.1.2) checks transitive dependencies in the library, examples and tests. It allows `propext`, `Classical.choice` and `Quot.sound`. A dependency on `sorryAx` or a new axiom fails the check.
+
+To reproduce the checks, run these commands at the project root. The last three use `axiom-audit` v0.1.2 built with the project's Lean toolchain and available on `PATH`. [CI](../.github/workflows/lean.yml) builds the tool separately, so consumers need no audit dependency.
+
+```sh
+lake build --wfail
+lake test --wfail
+lake env leanchecker Jingle JingleExamples JingleTest
+lake env axiom-audit --root Jingle --modules-from Jingle
+lake env axiom-audit --root JingleExamples --modules-from JingleExamples
+lake env axiom-audit --root JingleTest --modules-from JingleTest
+```
+
+The directory checks include the optional guarded rules, which `import Jingle` leaves out. For a single declaration, use `#print axioms JingleExamples.Linear.counted` after importing `JingleExamples.Linear`. The audit concerns proof dependencies. Search completeness and the behavior of arbitrary metaprograms remain separate questions.
 
 Jingle currently covers one commutative propositional BI with an embedding of Lean propositions, plus the extensions above. The masked update protocol fixes a mask representation. The rule engine is heuristic, and typed quotations use Lean's elaborator. Noncommutative contexts, metric rewriting, a universal language of masks and a standalone proof certificate format are outside this design.

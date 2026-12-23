@@ -42,9 +42,10 @@ without `sorry`. Its client demonstrates the interface without importing any mod
 
 ## Build
 
-Install [elan](https://github.com/leanprover/elan) and Git. Run `lake build` and `lake test`.
-For the dependency audit and the runnable examples, run `python3 scripts/check.py`.
-Lean is pinned by [lean-toolchain](lean-toolchain). The only package dependencies are Qq and Batteries.
+Install [elan](https://github.com/leanprover/elan) and Git. Lean is pinned by [lean-toolchain](lean-toolchain).
+Run `lake build` for the library and `lake test` for the examples and regression tests.
+[CI](.github/workflows/lean.yml) also checks [proof dependencies](docs/Design.md#proof-status).
+The only package dependencies are Qq and Batteries.
 
 This is an early design. The API can change. Pin a commit when using the package.
 

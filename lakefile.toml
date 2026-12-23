@@ -1,5 +1,5 @@
 name = "jingle"
-defaultTargets = ["Jingle", "JingleTest"]
+defaultTargets = ["Jingle"]
 testDriver = "JingleTest"
 
 [[require]]
@@ -14,9 +14,12 @@ rev = "v4.34.0"
 
 [[lean_lib]]
 name = "Jingle"
+globs = ["Jingle.*"]
 
 [[lean_lib]]
 name = "JingleExamples"
+globs = ["JingleExamples.*"]
 
 [[lean_lib]]
 name = "JingleTest"
+globs = ["JingleTest.*"]

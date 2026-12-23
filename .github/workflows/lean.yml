@@ -20,7 +20,23 @@ jobs:
         with:
           auto-config: "false"
           build: "true"
+          build-args: "--wfail"
           test: "true"
+          test-args: "--wfail"
           lint: "false"
-      - name: Audit proof dependencies and check guide examples
-        run: python3 scripts/check.py
+          leanchecker: "true"
+          leanchecker-args: "Jingle JingleExamples JingleTest"
+      # lean-action's single-root audit omits separate libraries and optional imports.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: leanprover-community/axiom-audit
+          ref: 46024e005996495c65ef609368e11ab39c4222e3 # v0.1.2
+          path: .lake/axiom-audit
+          persist-credentials: false
+      - name: Build axiom-audit with the project toolchain
+        run: lake -d .lake/axiom-audit build
+      - name: Check transitive axioms
+        run: |
+          lake env .lake/axiom-audit/.lake/build/bin/axiom-audit --root Jingle --modules-from Jingle
+          lake env .lake/axiom-audit/.lake/build/bin/axiom-audit --root JingleExamples --modules-from JingleExamples
+          lake env .lake/axiom-audit/.lake/build/bin/axiom-audit --root JingleTest --modules-from JingleTest
