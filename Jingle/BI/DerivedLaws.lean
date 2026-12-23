@@ -22,19 +22,19 @@ open Jingle.Std BI
 /-! # entails -/
 
 /- Necessary for `calc`-style proofs. -/
-instance entails_trans' [BI PROP] : Trans (α := PROP) entails entails entails where
+instance entails_trans' [Entailment PROP] : Trans (α := PROP) entails entails entails where
   trans h1 h2 := h1.trans h2
 
-instance entails_antisymm [BI PROP] : Antisymmetric (α := PROP) Equivalent entails where
+instance entails_antisymm [Entailment PROP] : Antisymmetric (α := PROP) Equivalent entails where
   antisymm h1 h2 := ⟨h1, h2⟩
 
-instance equiv_trans [BI PROP] : Trans (α := PROP) Equivalent Equivalent Equivalent where
+instance equiv_trans [Entailment PROP] : Trans (α := PROP) Equivalent Equivalent Equivalent where
   trans h1 h2 := h1.trans h2
 
-instance equiv_entails_trans [BI PROP] : Trans (α := PROP) Equivalent entails entails where
+instance equiv_entails_trans [Entailment PROP] : Trans (α := PROP) Equivalent entails entails where
   trans h1 h2 := h1.1.trans h2
 
-instance entails_equiv_trans [BI PROP] : Trans (α := PROP) entails Equivalent entails where
+instance entails_equiv_trans [Entailment PROP] : Trans (α := PROP) entails Equivalent entails where
   trans h1 h2 := h1.trans h2.1
 
 /-! # Logic -/
@@ -137,37 +137,38 @@ theorem imp_congr_left [BI PROP] {P P' Q : PROP} (h : P ⊣⊢ P') : (P → Q) �
 theorem imp_congr_right [BI PROP] {P Q Q' : PROP} (h : Q ⊣⊢ Q') : (P → Q) ⊣⊢ (P → Q') :=
   imp_congr .rfl h
 
-theorem forall_intro [BI PROP] [Quantifiers PROP] {P : PROP} {Ψ : α → PROP} (h : ∀ a, P ⊢ Ψ a) : P ⊢ ∀ a, Ψ a :=
+/- The bounds of a family need only the entailment order and its quantifiers. -/
+theorem forall_intro [Entailment PROP] [Quantifiers PROP] {P : PROP} {Ψ : α → PROP} (h : ∀ a, P ⊢ Ψ a) : P ⊢ ∀ a, Ψ a :=
   sForall_intro fun _ ⟨_, eq⟩ => eq ▸ h _
 
-theorem forall_elim [BI PROP] [Quantifiers PROP] {Ψ : α → PROP} (a : α) : (∀ a, Ψ a) ⊢ Ψ a := sForall_elim ⟨_, rfl⟩
+theorem forall_elim [Entailment PROP] [Quantifiers PROP] {Ψ : α → PROP} (a : α) : (∀ a, Ψ a) ⊢ Ψ a := sForall_elim ⟨_, rfl⟩
 
-theorem forall_elim_trans [BI PROP] [Quantifiers PROP] {Ψ : α → PROP} {P : PROP} (h : P ⊢ ∀ a, Ψ a) :
+theorem forall_elim_trans [Entailment PROP] [Quantifiers PROP] {Ψ : α → PROP} {P : PROP} (h : P ⊢ ∀ a, Ψ a) :
   ∀ (a : α), P ⊢ Ψ a := fun a => h.trans (forall_elim a)
 
 @[rw_mono_rule]
-theorem forall_mono [BI PROP] [Quantifiers PROP] {Φ Ψ : α → PROP} (h : ∀ a, Φ a ⊢ Ψ a) : (∀ a, Φ a) ⊢ ∀ a, Ψ a :=
+theorem forall_mono [Entailment PROP] [Quantifiers PROP] {Φ Ψ : α → PROP} (h : ∀ a, Φ a ⊢ Ψ a) : (∀ a, Φ a) ⊢ ∀ a, Ψ a :=
   forall_intro fun a => (forall_elim a).trans (h a)
 
 @[rw_mono_rule]
-theorem forall_congr [BI PROP] [Quantifiers PROP] {Φ Ψ : α → PROP} (h : ∀ a, Φ a ⊣⊢ Ψ a) : (∀ a, Φ a) ⊣⊢ ∀ a, Ψ a :=
+theorem forall_congr [Entailment PROP] [Quantifiers PROP] {Φ Ψ : α → PROP} (h : ∀ a, Φ a ⊣⊢ Ψ a) : (∀ a, Φ a) ⊣⊢ ∀ a, Ψ a :=
   ⟨forall_mono fun a => (h a).1, forall_mono fun a => (h a).2⟩
 
-theorem exists_intro [BI PROP] [Quantifiers PROP] {Ψ : α → PROP} (a : α) : Ψ a ⊢ ∃ a, Ψ a :=
+theorem exists_intro [Entailment PROP] [Quantifiers PROP] {Ψ : α → PROP} (a : α) : Ψ a ⊢ ∃ a, Ψ a :=
   sExists_intro ⟨_, rfl⟩
 
-theorem exists_intro_trans [BI PROP] [Quantifiers PROP] {P : PROP} {Ψ : α → PROP} (a : α) (h : P ⊢ Ψ a) :
+theorem exists_intro_trans [Entailment PROP] [Quantifiers PROP] {P : PROP} {Ψ : α → PROP} (a : α) (h : P ⊢ Ψ a) :
     P ⊢ ∃ a, Ψ a := h.trans (exists_intro a)
 
-theorem exists_elim [BI PROP] [Quantifiers PROP] {Φ : α → PROP} {Q : PROP} (h : ∀ a, Φ a ⊢ Q) : (∃ a, Φ a) ⊢ Q :=
+theorem exists_elim [Entailment PROP] [Quantifiers PROP] {Φ : α → PROP} {Q : PROP} (h : ∀ a, Φ a ⊢ Q) : (∃ a, Φ a) ⊢ Q :=
   sExists_elim fun _ ⟨_, eq⟩ => eq ▸ h _
 
 @[rw_mono_rule]
-theorem exists_mono [BI PROP] [Quantifiers PROP] {Φ Ψ : α → PROP} (h : ∀ a, Φ a ⊢ Ψ a) : (∃ a, Φ a) ⊢ ∃ a, Ψ a :=
+theorem exists_mono [Entailment PROP] [Quantifiers PROP] {Φ Ψ : α → PROP} (h : ∀ a, Φ a ⊢ Ψ a) : (∃ a, Φ a) ⊢ ∃ a, Ψ a :=
   exists_elim fun a => (h a).trans (exists_intro a)
 
 @[rw_mono_rule]
-theorem exists_congr [BI PROP] [Quantifiers PROP] {Φ Ψ : α → PROP} (h : ∀ a, Φ a ⊣⊢ Ψ a) : (∃ a, Φ a) ⊣⊢ ∃ a, Ψ a :=
+theorem exists_congr [Entailment PROP] [Quantifiers PROP] {Φ Ψ : α → PROP} (h : ∀ a, Φ a ⊣⊢ Ψ a) : (∃ a, Φ a) ⊣⊢ ∃ a, Ψ a :=
   ⟨exists_mono fun a => (h a).1, exists_mono fun a => (h a).2⟩
 
 theorem and_self [BI PROP] {P : PROP} : P ∧ P ⊣⊢ P := ⟨and_elim_l, and_intro .rfl .rfl⟩
@@ -663,6 +664,9 @@ theorem pure_false [BI PROP] {φ : Prop} (h : ¬ φ) : ⌜φ⌝ ⊣⊢ (False : 
 theorem pure_iff [BI PROP] {φ1 φ2 : Prop} (h : φ1 ↔ φ2) : ⌜φ1⌝ ⊣⊢ (⌜φ2⌝ : PROP) :=
   ⟨pure_mono h.mp, pure_mono h.mpr⟩
 
+theorem pure_imp_intro [BI PROP] {φ : Prop} {P Q : PROP} (h : φ → P ⊢ Q) : P ⊢ ⌜φ⌝ → Q :=
+  imp_intro (pure_elim_right h)
+
 theorem pure_imp_elim [BI PROP] {φ : Prop} {R : PROP} (h : φ) : (⌜φ⌝ → R) ⊢ R :=
   (and_intro .rfl (pure_intro h)).trans imp_elim_left
 
@@ -996,6 +1000,9 @@ theorem or_emp [BI PROP] {P : PROP} [Affine P] : P ∨ emp ⊣⊢ emp := or_comm
 
 theorem true_emp [BI PROP] [h : BIAffine PROP] : (True : PROP) ⊣⊢ emp :=
   ⟨biaffine_iff_true_emp.1 h, true_intro⟩
+
+theorem pure_emp [BI PROP] [BIAffine PROP] {φ : Prop} (h : φ) : ⌜φ⌝ ⊣⊢ (emp : PROP) :=
+  (pure_true h).trans true_emp
 
 theorem True_affine_all_affine [BI PROP] [Affine (iprop(True) : PROP)] (P : PROP) : Affine P where
   affine := true_intro.trans (Affine.affine (P := iprop((True : PROP))))

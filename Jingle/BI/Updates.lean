@@ -137,12 +137,16 @@ theorem fupd_mono {E1 E2 : CoPset} {P Q : PROP} (h : P ⊢ Q) : (|={E1,E2}=> P) 
 theorem fupd_trans {E1 E2 E3 : CoPset} {P : PROP} : (|={E1,E2}=> |={E2,E3}=> P) ⊢ |={E1,E3}=> P :=
   trans
 
-theorem fupd_mask_intro_subseteq {E1 E2 : CoPset} {P : PROP} (h : E2 ⊆ E1) :
-    P ⊢ |={E1,E2}=> |={E2,E1}=> P := calc
+/-- Keep the return update as a spatial resource while the smaller mask is in use. -/
+theorem fupd_reserve {E1 E2 : CoPset} {P : PROP} (h : E2 ⊆ E1) :
+    P ⊢ |={E1,E2}=> (|={E2,E1}=> emp) ∗ P := calc
   P ⊢ emp ∗ P                           := emp_sep.mpr
   _ ⊢ (|={E1,E2}=> |={E2,E1}=> emp) ∗ P := sep_mono_left <| subset h
   _ ⊢ |={E1,E2}=> (|={E2,E1}=> emp) ∗ P := frame_right
-  _ ⊢ |={E1,E2}=> |={E2,E1}=> P         := mono <| frame_right.trans <| mono emp_sep.mp
+
+theorem fupd_mask_intro_subseteq {E1 E2 : CoPset} {P : PROP} (h : E2 ⊆ E1) :
+    P ⊢ |={E1,E2}=> |={E2,E1}=> P :=
+  (fupd_reserve h).trans <| mono <| frame_right.trans <| mono emp_sep.mp
 
 theorem fupd_mask_subseteq {E1 E2 : CoPset} (h : E2 ⊆ E1) : ⊢@{PROP} |={E1,E2}=> |={E2,E1}=> emp :=
   fupd_mask_intro_subseteq h

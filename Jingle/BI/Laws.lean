@@ -59,7 +59,7 @@ theorem sep_mono {P' Q' : PROP} (h : P ⊢ Q) (k : P' ⊢ Q') : P ∗ P' ⊢ Q �
   exact entails_trans (left h) (entails_trans sep_symm (entails_trans (left k) sep_symm))
 end
 
-theorem equiv_iff [BI PROP] [Extensional PROP] {P Q : PROP} :
+theorem equiv_iff [Entailment PROP] [Extensional PROP] {P Q : PROP} :
     (P = Q) ↔ P ⊣⊢ Q :=
   ⟨by rintro rfl; exact ⟨entails_refl, entails_refl⟩,
     fun h => Extensional.antisymm h.mp h.mpr⟩
@@ -67,35 +67,35 @@ theorem equiv_iff [BI PROP] [Extensional PROP] {P Q : PROP} :
 instance [OrderOps PROP] : LE PROP where
   le := OrderOps.entails
 
-instance entails_preorder [BI PROP] : Std.IsPreorder PROP where
+instance entails_preorder [Entailment PROP] : Std.IsPreorder PROP where
   le_refl _ := BI.entails_refl
   le_trans _ _ _ := BI.entails_trans
 
-instance [BI PROP] : Std.Refl <| OrderOps.entails (PROP := PROP) where
+instance [Entailment PROP] : Std.Refl <| OrderOps.entails (PROP := PROP) where
   refl _ := BI.entails_refl
 
-theorem _root_.Jingle.OrderOps.entails.trans [BI PROP] {P Q R : PROP} (h1 : P ⊢ Q) (h2 : Q ⊢ R) : P ⊢ R :=
+theorem _root_.Jingle.OrderOps.entails.trans [Entailment PROP] {P Q R : PROP} (h1 : P ⊢ Q) (h2 : Q ⊢ R) : P ⊢ R :=
   BI.entails_trans h1 h2
 
-@[simp, refl] theorem _root_.Jingle.OrderOps.entails.rfl [BI PROP] {P : PROP} : P ⊢ P := BI.entails_refl
-@[simp, refl] theorem _root_.Jingle.OrderOps.entails.refl [BI PROP] (P : PROP) : P ⊢ P := BI.entails_refl
+@[simp, refl] theorem _root_.Jingle.OrderOps.entails.rfl [Entailment PROP] {P : PROP} : P ⊢ P := BI.entails_refl
+@[simp, refl] theorem _root_.Jingle.OrderOps.entails.refl [Entailment PROP] (P : PROP) : P ⊢ P := BI.entails_refl
 
-theorem _root_.Jingle.OrderOps.entails.of_eq [BI PROP] {P Q : PROP} (h : P = Q) : P ⊢ Q := h ▸ .rfl
+theorem _root_.Jingle.OrderOps.entails.of_eq [Entailment PROP] {P Q : PROP} (h : P = Q) : P ⊢ Q := h ▸ .rfl
 
-@[simp] theorem _root_.Jingle.Equivalent.rfl [BI PROP] {P : PROP} : P ⊣⊢ P := ⟨.rfl, .rfl⟩
-@[simp] theorem _root_.Jingle.Equivalent.refl [BI PROP] (P : PROP) : P ⊣⊢ P := ⟨.rfl, .rfl⟩
+@[simp] theorem _root_.Jingle.Equivalent.rfl [Entailment PROP] {P : PROP} : P ⊣⊢ P := ⟨.rfl, .rfl⟩
+@[simp] theorem _root_.Jingle.Equivalent.refl [Entailment PROP] (P : PROP) : P ⊣⊢ P := ⟨.rfl, .rfl⟩
 
-theorem _root_.Jingle.Equivalent.of_eq [BI PROP] {P Q : PROP} (h : P = Q) : P ⊣⊢ Q := h ▸ .rfl
-theorem _root_.Eq.to_bi [BI PROP] {P Q : PROP} (h : P = Q) : P ⊣⊢ Q := h ▸ .rfl
+theorem _root_.Jingle.Equivalent.of_eq [Entailment PROP] {P Q : PROP} (h : P = Q) : P ⊣⊢ Q := h ▸ .rfl
+theorem _root_.Eq.to_bi [Entailment PROP] {P Q : PROP} (h : P = Q) : P ⊣⊢ Q := h ▸ .rfl
 
-theorem _root_.Jingle.Equivalent.to_eq [BI PROP] [Extensional PROP] {P Q : PROP} (h : P ⊣⊢ Q) : P = Q := equiv_iff.mpr h
+theorem _root_.Jingle.Equivalent.to_eq [Entailment PROP] [Extensional PROP] {P Q : PROP} (h : P ⊣⊢ Q) : P = Q := equiv_iff.mpr h
 
-theorem _root_.Jingle.Equivalent.symm [BI PROP] {P Q : PROP} (h : P ⊣⊢ Q) : Q ⊣⊢ P := ⟨h.2, h.1⟩
+theorem _root_.Jingle.Equivalent.symm [Entailment PROP] {P Q : PROP} (h : P ⊣⊢ Q) : Q ⊣⊢ P := ⟨h.2, h.1⟩
 
-theorem _root_.Jingle.Equivalent.trans [BI PROP] {P Q R : PROP} (h1 : P ⊣⊢ Q) (h2 : Q ⊣⊢ R) : P ⊣⊢ R :=
+theorem _root_.Jingle.Equivalent.trans [Entailment PROP] {P Q R : PROP} (h1 : P ⊣⊢ Q) (h2 : Q ⊣⊢ R) : P ⊣⊢ R :=
   ⟨h1.1.trans h2.1, h2.2.trans h1.2⟩
 
-theorem _root_.Jingle.Equivalent.ofMono [BI PROP1] [BI PROP2] {mod : PROP1 → PROP2}
+theorem _root_.Jingle.Equivalent.ofMono [Entailment PROP1] [Entailment PROP2] {mod : PROP1 → PROP2}
     (mono : ∀ {P Q}, iprop(P ⊢ Q) → iprop(mod P ⊢ mod Q)) :
     ∀ {P Q : PROP1}, P ⊣⊢ Q → mod P ⊣⊢ mod Q :=
   fun h => ⟨mono h.1, mono h.2⟩

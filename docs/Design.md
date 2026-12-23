@@ -20,6 +20,8 @@ The low-level records `OrderOps` and `Connectives` define the names used in term
 
 A model may attach data to a proposition that entailment ignores. For example the [linear model](../JingleExamples/Linear.lean) carries a highlighting flag. Changing the flag preserves meaning but changes the Lean value. Ordinary proof rules work with `⊣⊢`. Turning this equivalence into Lean equality requires `Extensional A`. Noel uses that stronger property in fixed point equations.
 
+The order laws also support clients that have yet to define any connectives. With `[Entailment A] [Quantifiers A]`, the same `forall_intro`, `forall_elim`, `exists_intro`, `exists_elim` and monotonicity rules apply to families indexed by any Lean sort. [These tests](../JingleTest/Order.lean) use them without a BI instance. A client that needs equality can add `[Extensional A]` and use `h.to_eq` on mutual entailments.
+
 ## Capabilities
 
 Each row describes an additional requirement. Begin a generic proof with `[BI A]`. Add assumptions at the point where a specification or rule needs them.
@@ -72,7 +74,7 @@ Here `H` already includes its box when appropriate. A tactic that keeps a reusab
 | `Jingle.ProofMode.Tactics.Loeb` | Explicit opt-in to guarded induction |
 | `JingleExamples.*` and `JingleTest.*` | Examples and tests, outside the public import graph |
 
-A program logic defines its own state interpretation, WP, evaluation contexts, recursion principle and adequacy. In Noel the [semantic import test](https://github.com/Wybxc/Noel/blob/main/Tests/Boundary.lean) limits Jingle imports to the two semantic modules and standard utilities. [Carol](https://github.com/Wybxc/Noel/tree/main/Noel/Carol) uses the tactic engine for program steps. Its [regression test](https://github.com/Wybxc/Noel/blob/main/Tests/BI.lean) compares declaration names to catch duplicate connective heads.
+A program logic defines its own state interpretation, WP, evaluation contexts, recursion principle and adequacy. In Noel the [semantic import test](https://github.com/Wybxc/Noel/blob/main/Tests/Boundary.lean) checks that the semantics can use the shared BI laws and standard utilities independently of the proof mode and the optional temporal rules. [Carol](https://github.com/Wybxc/Noel/tree/main/Noel/Carol) uses the tactic engine for program steps. Its [regression test](https://github.com/Wybxc/Noel/blob/main/Tests/BI.lean) compares declaration names to catch duplicate connective heads.
 
 ## Proof status
 
