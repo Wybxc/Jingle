@@ -7,10 +7,6 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL = Path("JingleExamples/Linear.lean")
-FIELDS = ("meet_spec", "join_spec", "pure_spec", "and_spec", "or_spec",
-          "imp_adj", "unit_equiv", "comm_equiv", "assoc_equiv", "wand_adj")
-ALLOWED = {f"L{i:02d}": field for i, field in enumerate(FIELDS, 1)}
 
 
 def require(ok, message):
@@ -27,7 +23,6 @@ def audit_sources():
     packages = json.loads((ROOT / "lake-manifest.json").read_text())["packages"]
     require({p["name"] for p in packages} == {"Qq", "batteries"},
             "Unexpected dependency in lake-manifest.json")
-    found = {}
     files = list(ROOT.glob("*.lean"))
     for directory in ("Jingle", "JingleExamples", "JingleTest"):
         files.extend((ROOT / directory).rglob("*.lean"))
@@ -36,16 +31,10 @@ def audit_sources():
         for number, line in enumerate(path.read_text().splitlines(), 1):
             code = line.partition("--")[0]
             loc = f"{rel}:{number}"
-            require(not re.search(r"\b(axiom|admit|sorryAx)\b", code),
+            require(not re.search(r"\b(axiom|admit|sorry|sorryAx)\b", code),
                     f"Unexpected declaration at {loc}")
-            if not re.search(r"\bsorry\b", code):
-                require("-- GAP " not in line, f"Orphan marker at {loc}")
-                continue
-            gap = re.fullmatch(r"\s*(\w+) := by sorry -- GAP (L\d\d)", line)
-            require(rel == MODEL and gap and gap[2] not in found and
-                    ALLOWED.get(gap[2]) == gap[1], f"Unexpected placeholder at {loc}")
-            found[gap[2]] = gap[1]
-    print(f"{len(found)} deferred proofs, all in {MODEL}", flush=True)
+            require("-- GAP " not in line, f"Orphan marker at {loc}")
+    print("No proof placeholders in project Lean sources", flush=True)
 
 
 def check_guides():

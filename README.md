@@ -36,9 +36,9 @@ and a borrowing modality with `FromModal` and `ElimModal`. The ordinary tactics 
 [Search](JingleExamples/Search.lean) implements `isupply [HP HQ]` using the named context,
 a theorem and [backtracking](Jingle/ProofMode/Search.lean). Failed candidates leave no pending goals.
 
-[Linear](JingleExamples/Linear.lean) is an unfinished model of consumable units. Ten model
-laws across `counted` and `Quantified.bounds` are marked `sorry`. Its client demonstrates the interface under those
-assumptions. Neither the library nor the other examples import the unfinished model.
+[Linear](JingleExamples/Linear.lean) models consumable units, including linear and quantified
+assertions. Its `counted` and `Quantified.bounds` instances prove all ten BI and bound laws
+without `sorry`. Its client demonstrates the interface without importing any model.
 
 ## Build
 

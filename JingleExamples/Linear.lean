@@ -1,6 +1,6 @@
 import Jingle
 
-/-! An example model under construction. A resource counts consumable units.
+/-! A model of consumable units. A resource counts consumable units.
 Assertions carry an annotation that the semantics ignores. No theorem of
 Jingle or of an application importing Jingle depends on this file. -/
 namespace JingleExamples.Linear
@@ -19,7 +19,7 @@ def residual (P Q : Claim) : Claim :=
   ⟨fun n => ∀ k, P.holds k → Q.holds (n + k), false⟩
 
 /- The operational definitions and theorem statements are fixed.
-Only the marked model laws are deferred in this example. -/
+The model laws are proved below. -/
 instance linearOrderOps : OrderOps Claim where
   entails P Q := ∀ n, P.holds n → Q.holds n
 
@@ -110,7 +110,7 @@ instance counted : BI Claim where
       subst hn
       exact h i hi j hj
 
-/- These computations do not use the instance or any postponed law. -/
+/- These computations do not use the instance. -/
 theorem cannotDiscard : ¬ (owns 0).holds 1 := Nat.one_ne_zero
 
 theorem cannotCopy : ¬ (separating (owns 1) (owns 1)).holds 1 := by
@@ -123,7 +123,7 @@ theorem distinct (n : Nat) :
   have : false = true := congrArg Claim.highlight h
   contradiction
 
-/- These are client tests of the provisional model. -/
+/- These are client tests of the model. -/
 theorem sameMeaning (n : Nat) :
     owns n ⊣⊢ { owns n with highlight := true } :=
   ⟨fun _ h => h, fun _ h => h⟩
