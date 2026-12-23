@@ -2,7 +2,8 @@
 
 [Design](docs/Design.md) · [Extension guide](docs/Extensions.md) · [Examples](JingleExamples) · [Proof status](docs/Design.md#proof-status)
 
-An extensible BI proof mode for Lean, inspired by [MoSeL](https://iris-project.org/pdfs/2018-icfp-mosel-final.pdf).
+An extensible BI proof mode for Lean, based on the [MoSeL](https://iris-project.org/pdfs/2018-icfp-mosel-final.pdf) implementation in [Iris-Lean](https://github.com/leanprover-community/iris-lean).
+Jingle adapts much of that implementation to a more general BI interface, with optional logical capabilities and support for extensions defined by client logics.
 
 ```lean
 import Jingle
@@ -51,5 +52,8 @@ This is an early design. The API can change. Pin a commit when using the package
 
 ## Origins
 
-Jingle adapts the Lean proof engine from [Iris-Lean](https://github.com/leanprover-community/iris-lean).
-See [Upstream](docs/Upstream.md), [NOTICE](NOTICE) and the [Apache 2.0 license](LICENSE).
+Jingle is an independently maintained derivative of [Iris-Lean](https://github.com/leanprover-community/iris-lean),
+whose BI infrastructure and MoSeL proof mode form the basis of much of Jingle's code.
+We gratefully acknowledge the Iris-Lean contributors and the authors of MoSeL.
+See [Upstream](docs/Upstream.md) for the source revision and details of what has been reused and changed,
+[NOTICE](NOTICE) for attribution, and the [Apache 2.0 license](LICENSE).
