@@ -39,7 +39,7 @@ instance asEmpValid_equiv [bi : MoBI PROP] [Extensional PROP] d io ioP (P Q : PR
     AsEmpValid0 d io PROP bi (P = Q) ioP iprop(P ∗-∗ Q) where
   as_emp_valid_0 := ⟨fun _ h => h ▸ wandIff_refl, fun _ h => equiv_iff.2 (wandIff_equiv h)⟩
 
-instance asEmpValid_forall {α} [bi : MoBI PROP] (Φ : α → Prop) (P : α → PROP) d io
+instance asEmpValid_forall {α} [bi : MoBI PROP] [Quantifiers PROP] (Φ : α → Prop) (P : α → PROP) d io
     [hP : ∀ x, AsEmpValid d (Φ x) io PROP bi iprop(P x)] :
     AsEmpValid d (∀ x, Φ x) io PROP bi iprop(∀ x, P x) where
   as_emp_valid := ⟨fun hd h => forall_intro fun x => (hP x).1.1 hd (h x),
@@ -145,7 +145,7 @@ instance intoWand_wandM (p q : Bool) [MoBI PROP] (mP' : Option PROP) (P Q : PROP
     _ ⊢ □?q P -∗ Q                     := intuitionisticallyIf_elim
 
 @[ipm_backtrack]
-instance (priority := default + 20) intoWand_forall_prop_true (p : Bool) [MoBI PROP]
+instance (priority := default + 20) intoWand_forall_prop_true (p : Bool) [MoBI PROP] [Quantifiers PROP]
     (m : WandMode) (φ : Prop) (P : PROP) :
     IntoWand p true iprop(∀ _ : φ, P) m iprop(⌜φ⌝) P where
   into_wand := by
@@ -157,7 +157,7 @@ instance (priority := default + 20) intoWand_forall_prop_true (p : Bool) [MoBI P
         _ ⊢ P          := forall_elim hφ
 
 @[ipm_backtrack]
-instance (priority := default + 10) intoWand_forall_prop_false (p : Bool) [MoBI PROP]
+instance (priority := default + 10) intoWand_forall_prop_false (p : Bool) [MoBI PROP] [Quantifiers PROP]
     (m : WandMode) (φ : Prop) (Pφ P' P : PROP)
     [h1 : MakeAffinely iprop(⌜φ⌝) Pφ] [h2 : FromAssumption false m.argIO P' Pφ] :
     IntoWand p false iprop(∀ _ : φ, P) m P' P where
@@ -174,7 +174,7 @@ instance (priority := default + 10) intoWand_forall_prop_false (p : Bool) [MoBI 
 -- The set_option is ok since this is an instance for an IPM class and thus can create mvars.
 set_option synthInstance.checkSynthOrder false in
 
-instance intoWand_forall (p q : Bool) [MoBI PROP] (Φ : α → PROP) (P Q : PROP) (x : α)
+instance intoWand_forall (p q : Bool) [MoBI PROP] [Quantifiers PROP] (Φ : α → PROP) (P Q : PROP) (x : α)
     [h : IntoWand p q (Φ x) m P Q] : IntoWand p q iprop(∀ x, Φ x) m P Q where
   into_wand := (intuitionisticallyIf_mono <| BI.forall_elim x).trans h.1
 
@@ -216,67 +216,74 @@ instance intoWand_persistently_false (q : Bool) [MoBI PROP] (R P Q : PROP) [Abso
 
 /-! ### FromForall -/
 
-instance fromForall_forall [MoBI PROP] (Φ : α → PROP) :
-  FromForall (Jingle.all Φ) Φ := ⟨.rfl⟩
+instance fromForall_forall [MoBI PROP] [Quantifiers PROP] (Φ : α → PROP) :
+  FromForall (Jingle.all Φ) Φ := ⟨forall_intro⟩
 
-instance fromForall_pure [MoBI PROP] (Φ : α → Prop) :
-    FromForall (PROP := PROP) iprop(⌜∀ a, Φ a⌝) (fun a => iprop(⌜Φ a⌝)) :=
-  ⟨pure_forall.2⟩
+instance fromForall_pure [BI PROP] (Φ : α → Prop) :
+    FromForall (PROP := PROP) iprop(⌜∀ a, Φ a⌝) (fun a => iprop(⌜Φ a⌝)) where
+  from_forall h := by
+    by_cases all : ∀ a, Φ a
+    · exact pure_intro all
+    · obtain ⟨a, bad⟩ := Classical.not_forall.mp all
+      exact (h a).trans (pure_mono fun ha => (bad ha).elim)
 
-instance fromForall_pure_not [MoBI PROP] (Φ : Prop) :
-    FromForall (PROP := PROP) iprop(⌜¬ Φ⌝) (fun _ : Φ => iprop(False)) :=
-  ⟨pure_forall.2⟩
+instance fromForall_pure_not [BI PROP] (Φ : Prop) :
+    FromForall (PROP := PROP) iprop(⌜¬ Φ⌝) (fun _ : Φ => iprop(False)) where
+  from_forall h := by
+    by_cases yes : Φ
+    · exact (h yes).trans false_elim
+    · exact pure_intro yes
 
 instance fromForall_imp_pure [MoBI PROP] (P Q : PROP) φ
     [IntoPure P φ] :
     FromForall iprop(P → Q) (fun _ : φ => Q) where
-  from_forall := imp_intro <| (and_mono_right into_pure).trans <| pure_elim_right forall_elim
+  from_forall h := imp_intro <| (and_mono_right into_pure).trans <| pure_elim_right h
 
 instance fromForall_wand_pure [MoBI PROP] (P Q : PROP) φ
     [IntoPure P φ] [inst : TCOr (Affine P) (Absorbing Q)] :
     FromForall iprop(P -∗ Q) (fun _ : φ => Q) where
-  from_forall := wand_intro <|
+  from_forall next := wand_intro <|
     pure_elim _ ((sep_mono_right into_pure).trans sep_elim_right) fun h =>
       match inst with
-      | .l (t := _) => sep_elim_left |>.trans (forall_elim h)
-      | .r (u := _) => sep_elim_left |>.trans (forall_elim h)
+      | .l (t := _) => sep_elim_left |>.trans (next h)
+      | .r (u := _) => (sep_mono_left (next h)).trans sep_elim_left
 
-instance fromForall_intuitionistically [MoBI PROP] [BIAffine PROP] [BIPersistentlyForall PROP] {A} P (Φ : A → PROP)
+instance fromForall_intuitionistically [MoBI PROP] [Quantifiers PROP] [BIAffine PROP] [BIPersistentlyForall PROP] {A} P (Φ : A → PROP)
     [FromForall P Φ] : FromForall iprop(□ P) (fun a => iprop(□ (Φ a))) where
-  from_forall := calc
-    _ ⊢ ∀ a, <pers> Φ a := forall_mono fun _ => persistently_of_intuitionistically
+  from_forall h := calc
+    _ ⊢ ∀ a, <pers> Φ a := forall_intro fun a => (h a).trans persistently_of_intuitionistically
     _ ⊢ <pers> ∀ a, Φ a := persistently_forall.mpr
-    _ ⊢ <pers> P        := persistently_mono from_forall
+    _ ⊢ <pers> P        := persistently_mono (from_forall forall_elim)
     _ ⊢ □ P             := intuitionistically_iff_persistently.mpr
 
-instance fromForall_persistently [MoBI PROP] [BIPersistentlyForall PROP] {A} P (Φ : A → PROP)
+instance fromForall_persistently [MoBI PROP] [Quantifiers PROP] [BIPersistentlyForall PROP] {A} P (Φ : A → PROP)
     [FromForall P Φ] : FromForall iprop(<pers> P) (fun a => iprop(<pers> (Φ a))) where
-  from_forall := persistently_forall.2.trans (persistently_mono (from_forall (P := P)))
+  from_forall h := (forall_intro h).trans <| persistently_forall.2.trans <|
+    persistently_mono (from_forall (P := P) forall_elim)
 
 /-! ### IntoForall -/
 
-instance intoForall_forall [MoBI PROP] (Φ : α → PROP) :
+instance intoForall_forall [MoBI PROP] [Quantifiers PROP] (Φ : α → PROP) :
     IntoForall iprop(∀ a, Φ a) Φ where
-  into_forall := .rfl
+  into_forall := forall_elim
 
 instance intoForall_affinely [MoBI PROP] (P : PROP) (Φ : α → PROP) [h : IntoForall P Φ] :
     IntoForall iprop(<affine> P) (fun a => iprop(<affine> (Φ a))) where
-  into_forall := (affinely_mono h.1).trans affinely_forall
+  into_forall a := affinely_mono (h.into_forall a)
 
 instance intoForall_intuitionistically [MoBI PROP] (P : PROP) (Φ : α → PROP)
     [h : IntoForall P Φ] : IntoForall iprop(□ P) (fun a => iprop(□ (Φ a))) where
-  into_forall := (intuitionistically_mono h.1).trans intuitionistically_forall
+  into_forall a := intuitionistically_mono (h.into_forall a)
 
-instance intoForall_persistently [MoBI PROP] [BIPersistentlyForall PROP]
+instance intoForall_persistently [MoBI PROP]
     (P : PROP) (Φ : α → PROP)
     [h : IntoForall P Φ] : IntoForall iprop(<pers> P) (fun a => iprop(<pers> (Φ a))) where
-  into_forall := (persistently_mono h.1).trans persistently_forall_mp
+  into_forall a := persistently_mono (h.into_forall a)
 
 @[ipm_backtrack]
 instance intoForall_wand_pure [MoBI PROP] (P Q : PROP) Φ
     [h : FromPure a P .out Φ] : IntoForall iprop(P -∗ Q) (fun _ : Φ => Q) where
-  into_forall := by
-    refine forall_intro fun hΦ => ?_
+  into_forall hΦ := by
     calc
       _ ⊢ emp ∗ (P -∗ Q) := emp_sep.mpr
       _ ⊢ P ∗ (P -∗ Q)   := sep_mono_left ?_
@@ -290,8 +297,7 @@ instance intoForall_wand_pure [MoBI PROP] (P Q : PROP) Φ
 instance intoForall_imp_pure [MoBI PROP] (a : Bool) (φ : Prop) (P Q : PROP)
     [h : FromPure a P .out φ] [or : TCOr (TCEq a false) (BIAffine PROP)] :
     IntoForall iprop(P → Q) (fun _ : φ => Q) where
-  into_forall := by
-    refine forall_intro fun hφ => ?_
+  into_forall hφ := by
     refine (and_intro .rfl ?_).trans imp_elim_left
     refine entails_trans ?_ h.from_pure
     exact match a, or with
@@ -301,84 +307,84 @@ instance intoForall_imp_pure [MoBI PROP] (a : Bool) (φ : Prop) (P Q : PROP)
 
 instance (priority := default - 10) intoForall_wand [MoBI PROP] (P Q : PROP) :
     IntoForall iprop(P -∗ Q) (fun _ : (⊢ P) => Q) where
-  into_forall := forall_intro fun h => calc
+  into_forall h := calc
     _ ⊢ emp ∗ (P -∗ Q) := emp_sep.mpr
     _ ⊢ P ∗ (P -∗ Q)   := sep_mono_left h
     _ ⊢ Q              := wand_elim_right
 
 instance (priority := default - 10) intoForall_imp [MoBI PROP] [BIAffine PROP] (P Q : PROP) :
     IntoForall iprop(P → Q) (fun _ : (⊢ P) => Q) where
-  into_forall := forall_intro fun h =>
+  into_forall h :=
     (and_intro .rfl (affine.trans h)).trans imp_elim_left
 
 /-! ### FromExists -/
 
-instance (priority := default + 10) fromExists_exists [MoBI PROP] (Φ : α → PROP) :
-    FromExists iprop(∃ a, Φ a) Φ := ⟨.rfl⟩
+instance (priority := default + 10) fromExists_exists [MoBI PROP] [Quantifiers PROP] (Φ : α → PROP) :
+    FromExists iprop(∃ a, Φ a) Φ := ⟨exists_intro⟩
 
 instance fromExists_pure (φ : α → Prop) [MoBI PROP] :
     FromExists (PROP := PROP) iprop(⌜∃ x, φ x⌝) (fun a => iprop(⌜φ a⌝)) where
-  from_exists := pure_exists.1
+  from_exists a := pure_mono fun h => ⟨a,h⟩
 
 instance fromExists_affinely [MoBI PROP] (P : PROP) (Φ : α → PROP) [h : FromExists P Φ] :
     FromExists iprop(<affine> P) (fun a => iprop(<affine> (Φ a))) where
-  from_exists := affinely_exists.2.trans <| affinely_mono h.1
+  from_exists a := affinely_mono (h.from_exists a)
 
 instance fromExists_intuitionistically [MoBI PROP] (P : PROP)
     (Φ : α → PROP) [h : FromExists P Φ] :
     FromExists iprop(□ P) (fun a => iprop(□ (Φ a))) where
-  from_exists := intuitionistically_exists_mpr.trans <| intuitionistically_mono h.1
+  from_exists a := intuitionistically_mono (h.from_exists a)
 
 instance fromExists_absorbingly [MoBI PROP] (P : PROP)
     (Φ : α → PROP) [h : FromExists P Φ] :
     FromExists iprop(<absorb> P) (fun a => iprop(<absorb> (Φ a))) where
-  from_exists := absorbingly_exists.2.trans <| absorbingly_mono h.1
+  from_exists a := absorbingly_mono (h.from_exists a)
 
 instance fromExists_persistently [MoBI PROP] (P : PROP) (Φ : α → PROP) [h : FromExists P Φ] :
     FromExists iprop(<pers> P) (fun a => iprop(<pers> (Φ a))) where
-  from_exists := persistently_exists_mpr.trans <| persistently_mono h.1
+  from_exists a := persistently_mono (h.from_exists a)
 
 /-! ### IntoExists -/
 
-instance intoExists_exists [MoBI PROP] (Φ : α → PROP) : IntoExists (Jingle.someOf Φ) Φ := ⟨.rfl⟩
+instance intoExists_exists [MoBI PROP] [Quantifiers PROP] (Φ : α → PROP) : IntoExists (Jingle.someOf Φ) Φ := ⟨exists_elim⟩
 
 instance intoExists_pure (φ : α → Prop) [MoBI PROP] :
     IntoExists (PROP := PROP) iprop(⌜∃ x, φ x⌝) (fun a => iprop(⌜φ a⌝)) where
-  into_exists := pure_exists.2
+  into_exists h := pure_elim' fun ⟨a, ha⟩ => (pure_intro ha).trans (h a)
 
 instance intoExists_affinely [MoBI PROP] (P : PROP) (Φ : α → PROP) [h : IntoExists P Φ] :
     IntoExists iprop(<affine> P) (fun a => iprop(<affine> (Φ a))) where
-  into_exists := (affinely_mono h.1).trans affinely_exists.1
+  into_exists k := imp_elim_swap <| h.into_exists fun a => imp_intro_swap (k a)
 
-instance intoExists_intuitionistically [MoBI PROP] [BIPersistentlyExist PROP]
+instance intoExists_intuitionistically [MoBI PROP] [Quantifiers PROP] [BIPersistentlyExist PROP]
     (P : PROP) (Φ : α → PROP) [h : IntoExists P Φ] :
     IntoExists iprop(□ P) (fun a => iprop(□ (Φ a))) where
-  into_exists := (intuitionistically_mono h.1).trans intuitionistically_exists.1
+  into_exists k := (intuitionistically_mono (h.into_exists exists_intro)).trans <| intuitionistically_exists.1.trans (exists_elim k)
 
 @[ipm_backtrack]
 instance (priority := default - 10) intoExist_and_pure [MoBI PROP] (PQ P Q : PROP) (Φ : Prop)
     [IntoAnd false PQ P Q] [IntoPure P Φ] :
     IntoExists PQ (fun _ : Φ => Q) where
-  into_exists := calc
+  into_exists k := calc
     _ ⊢ P ∧ Q   := into_and (p := false)
     _ ⊢ ⌜Φ⌝ ∧ Q := and_mono_left into_pure
-    _ ⊢ ∃ _, Q  := pure_elim_left <| fun h => exists_intro (Ψ := fun _ => Q) h
+    _ ⊢ _       := pure_elim_left k
 
 instance intoExist_sep_pure [MoBI PROP] (P Q : PROP) (Φ : Prop)
     [IntoPure P Φ] [TCOr (Affine P) (Absorbing Q)] :
     IntoExists iprop(P ∗ Q) (fun _ : Φ => Q) where
-  into_exists :=
+  into_exists k :=
     (pure_elim _ ((sep_mono_left into_pure).trans sep_elim_left) (fun h =>
-              sep_elim_right.trans <| exists_intro (Ψ:=fun _ => Q) h))
+              sep_elim_right.trans (k h)))
 
 instance intoExists_absorbingly [MoBI PROP] (P : PROP) (Φ : α → PROP) [h : IntoExists P Φ] :
     IntoExists iprop(<absorb> P) (fun a => iprop(<absorb> (Φ a))) where
-  into_exists := (absorbingly_mono h.1).trans absorbingly_exists.1
+  into_exists k := wand_elim_swap <| h.into_exists fun a => wand_intro_left (k a)
 
-instance intoExists_persistently [MoBI PROP] [BIPersistentlyExist PROP]
+instance intoExists_persistently [MoBI PROP] [Quantifiers PROP] [BIPersistentlyExist PROP]
     {P : PROP} (Φ : α → PROP) [h : IntoExists P Φ] :
     IntoExists iprop(<pers> P) (fun a => iprop(<pers> (Φ a))) where
-  into_exists := (persistently_mono h.1).trans persistently_exists.1
+  into_exists k := (persistently_mono (h.into_exists exists_intro)).trans <| persistently_exists.1.trans (exists_elim k)
 
 /-! ### FromAnd -/
 
@@ -662,7 +668,7 @@ instance intoOr_affinely [MoBI PROP] (P Q1 Q2 : PROP) [h : IntoOr P Q1 Q2] :
     IntoOr iprop(<affine> P) iprop(<affine> Q1) iprop(<affine> Q2) where
   into_or := (affinely_mono h.1).trans affinely_or.1
 
-instance intoOr_intuitionistically [MoBI PROP] [BIPersistentlyExist PROP]
+instance intoOr_intuitionistically [MoBI PROP] [Quantifiers PROP] [BIPersistentlyExist PROP]
     (P Q1 Q2 : PROP) [h : IntoOr P Q1 Q2] :
     IntoOr iprop(□ P) iprop(□ Q1) iprop(□ Q2) where
   into_or := (intuitionistically_mono h.1).trans intuitionistically_or.1
@@ -671,7 +677,7 @@ instance intoOr_absorbingly [MoBI PROP] (P Q1 Q2 : PROP) [h : IntoOr P Q1 Q2] :
     IntoOr iprop(<absorb> P) iprop(<absorb> Q1) iprop(<absorb> Q2) where
   into_or := (absorbingly_mono h.1).trans absorbingly_or.1
 
-instance intoOr_persistently [MoBI PROP] [BIPersistentlyExist PROP]
+instance intoOr_persistently [MoBI PROP] [Quantifiers PROP] [BIPersistentlyExist PROP]
     (P Q1 Q2 : PROP) [h : IntoOr P Q1 Q2] :
     IntoOr iprop(<pers> P) iprop(<pers> Q1) iprop(<pers> Q2) where
   into_or := (persistently_mono h.1).trans persistently_or.1
@@ -777,7 +783,7 @@ instance (priority := default + 20) fromAssumption_affinely_left (p : Bool) [MoB
 
 set_option synthInstance.checkSynthOrder false in
 
-instance (priority := default + 10) fromAssumption_forall (p : Bool) [MoBI PROP]
+instance (priority := default + 10) fromAssumption_forall (p : Bool) [MoBI PROP] [Quantifiers PROP]
     (Φ : α → PROP) (x : α) (Q : PROP) [h : FromAssumption p .in (Φ x) Q] :
     FromAssumption p .in iprop(∀ x, Φ x) Q where
   from_assumption := (intuitionisticallyIf_mono <| forall_elim x).trans h.1
@@ -827,7 +833,7 @@ instance intoPure_pure_imp (φ1 φ2 : Prop) [MoBI PROP] (P1 P2 : PROP)
     | true, TCOr.r => (imp_mono_left (affine_affinely _).2).trans pure_imp.2
     | true, TCOr.l (t:=heq) => nomatch heq
 
-instance intoPure_exists [MoBI PROP] (Φ : α → PROP) (φ : α → Prop)
+instance intoPure_exists [MoBI PROP] [Quantifiers PROP] (Φ : α → PROP) (φ : α → Prop)
     [h : ∀ x, IntoPure (Φ x) (φ x)] : IntoPure iprop(∃ x, Φ x) (∃ x, φ x) where
   into_pure := (exists_mono fun x => (h x).1).trans pure_exists.1
 
@@ -860,7 +866,7 @@ instance intoPure_persistently [MoBI PROP] (P : PROP) (φ : Prop)
   and thus `BiPureForall` is ignored in Lean.
 -/
 
-instance intoPure_forall {α} [MoBI PROP] (Φ : α → PROP) (φ : α → Prop)
+instance intoPure_forall {α} [MoBI PROP] [Quantifiers PROP] (Φ : α → PROP) (φ : α → Prop)
     [h : ∀ x, IntoPure (Φ x) (φ x)] : IntoPure iprop(∀ x, Φ x) (∀ x, φ x) where
   into_pure := (forall_mono fun x => (h x).into_pure).trans pure_forall.mpr
 
@@ -922,14 +928,14 @@ instance fromPure_pure_imp (a : Bool) (φ1 φ2 : Prop) [MoBI PROP] (P1 P2 : PROP
         imp_intro <| affinelyIf_and_left.mp.trans (affinelyIf_mono imp_elim_left)
     _ ⊢ P1 → P2                  := imp_mono h1.into_pure h2.from_pure
 
-instance fromPure_exists (a : Bool) [MoBI PROP] (Φ : α → PROP) (φ : α → Prop)
+instance fromPure_exists (a : Bool) [MoBI PROP] [Quantifiers PROP] (Φ : α → PROP) (φ : α → Prop)
     [h : ∀ x, FromPure a iprop(Φ x) io (φ x)] : FromPure a iprop(∃ x, Φ x) io (∃ x, φ x) where
   from_pure := calc
     _ ⊢ <affine>?a ∃ x, ⌜φ x⌝ := affinelyIf_mono pure_exists.mpr
     _ ⊢ ∃ x, <affine>?a ⌜φ x⌝ := affinelyIf_exists.mp
     _ ⊢ ∃ a, Φ a              := exists_mono fun x => (h x).from_pure
 
-instance fromPure_forall (a : Bool) [MoBI PROP] (Φ : α → PROP) (φ : α → Prop)
+instance fromPure_forall (a : Bool) [MoBI PROP] [Quantifiers PROP] (Φ : α → PROP) (φ : α → Prop)
     [h : ∀ x, FromPure a iprop(Φ x) io (φ x)] : FromPure a iprop(∀ x, Φ x) io (∀ x, φ x) where
   from_pure := calc
     _ ⊢ <affine>?a ∀ x, ⌜φ x⌝ := affinelyIf_mono pure_forall.1
@@ -1042,7 +1048,7 @@ instance elimModal_wandM [MoBI PROP] φ p p' io (P P' Q Q' : PROP) (mR : Option 
         (elimModal_wand φ p p' io P P' Q Q' (mR.getD emp)).elim_modal hφ
     _ ⊢ mR -∗? Q                                      := wandM_sound.mpr
 
-instance elimModal_forall [MoBI PROP] φ p p' io P P' (Φ Ψ : α → PROP)
+instance elimModal_forall [MoBI PROP] [Quantifiers PROP] φ p p' io P P' (Φ Ψ : α → PROP)
     [h : ∀ x, ElimModal φ p io p' P P' (Φ x) (Ψ x)] :
     ElimModal φ p io p' P P' iprop(∀ x, Φ x) iprop(∀ x, Ψ x) where
   elim_modal hφ := forall_intro fun a =>
@@ -1085,7 +1091,7 @@ instance addModal_wandM [MoBI PROP] (P P' Q : PROP) (mR : Option PROP)
     | none => exact h.add_modal
     | some R => exact addModal_wand_mp
 
-instance addModal_forall {A : Type} [MoBI PROP] (P P' : PROP) (Φ : A → PROP)
+instance addModal_forall {A : Type} [MoBI PROP] [Quantifiers PROP] (P P' : PROP) (Φ : A → PROP)
     [h : ∀ x, AddModal P P' (Φ x)] : AddModal P P' iprop(∀ x, Φ x) where
   add_modal := by
     apply forall_intro
@@ -1152,7 +1158,7 @@ instance combineSepGives_persistently [MoBI PROP] (Q1 Q2 P : PROP)
 
 /-! ### ElimInv -/
 
-instance elimInv_acc_without_close [MoBI PROP] {X : Type}
+instance elimInv_acc_without_close [MoBI PROP] [Quantifiers PROP] {X : Type}
     φ1 φ2 Pinv Pin (M1 M2 : PROP → PROP) α β mγ Q (Q' : X → PROP)
     [h1 : IntoAcc Pinv φ1 Pin M1 M2 α β mγ]
     [h2 : ElimAcc φ2 M1 M2 α β mγ Q Q'] :
@@ -1168,7 +1174,7 @@ instance elimInv_acc_without_close [MoBI PROP] {X : Type}
       exact sep_emp.mpr
     · iapply h1.into_acc hφ1 $$ Hinv Hin
 
-instance elimInv_acc_with_close [MoBI PROP] {X : Type}
+instance elimInv_acc_with_close [MoBI PROP] [Quantifiers PROP] {X : Type}
     φ1 φ2 Pinv Pin (M1 M2 : PROP → PROP) α β mγ Q (Q' : PROP)
     [h1 : IntoAcc Pinv φ1 Pin M1 M2 α β mγ]
     [h2 : ∀ R, ElimModal φ2 false .in false (M1 R) R Q Q'] :
@@ -1194,7 +1200,7 @@ instance elimInv_acc_with_close [MoBI PROP] {X : Type}
 instance intoIH_entails [MoBI PROP] (P Q : PROP) : IntoIH (entails' P Q) P Q where
   into_ih := fun hpq => intuitionistically_elim.trans hpq
 
-instance (priority := default - 2) intoIH_forall [MoBI PROP] (φ : α → Prop) (P : PROP) (Φ : α → PROP)
+instance (priority := default - 2) intoIH_forall [MoBI PROP] [Quantifiers PROP] (φ : α → Prop) (P : PROP) (Φ : α → PROP)
     [h : ∀ x, IntoIH (φ x) P (Φ x)] :
     IntoIH (∀ x, φ x) P (Jingle.all Φ) where
   into_ih := by

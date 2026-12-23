@@ -83,7 +83,7 @@ theorem specialize_wand_intuitionistic [MoBI PROP] {q : Bool} {A2 A3 Q P1' : PRO
 
 theorem specialize_forall [MoBI PROP] {p : Bool} {A2 P : PROP} {α : Sort _} {Φ : α → PROP}
     (inst : IntoForall P Φ) (a : α) : A2 ∗ □?p P ⊢ A2 ∗ □?p (Φ a) :=
-  sep_mono_right <| intuitionisticallyIf_mono <| inst.into_forall.trans (forall_elim a)
+  sep_mono_right <| intuitionisticallyIf_mono <| inst.into_forall a
 
 theorem specialize_dup_context [MoBI PROP] {P : PROP} {pa A P' pb B B'}
     (inst : IntoPersistently pb B B') (h1 : P ∗ □?pa A ⊢ P' ∗ □?pb B)

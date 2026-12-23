@@ -15,7 +15,7 @@ interpretation reuses only closed facts. Neither constructor changes the
 user's instances for connectives or modalities. -/
 class MoBI (PROP : Type u) where
   bi : BI PROP
-  reusable : @Persistence PROP bi.toQuantifiedOrder.toOrderOps bi.toConnectives
+  reusable : @Persistence PROP bi.toEntailment.toOrderOps bi.toConnectives
 
 instance MoBI.ofPersistence [b : BI PROP] [p : Persistence PROP] : MoBI PROP :=
   ⟨b, p⟩

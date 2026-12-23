@@ -24,7 +24,7 @@ theorem wand_revert [MoBI PROP] {Δ Δ' P Q : PROP}
     (h1 : Δ ⊣⊢ Δ' ∗ P) (h2 : Δ' ⊢ P -∗ Q) : Δ ⊢ Q :=
   h1.mp.trans (wand_elim h2)
 
-theorem forall_revert {α} [MoBI PROP] {Δ : PROP} {Ψ : α → PROP}
+theorem forall_revert {α} [MoBI PROP] [Quantifiers PROP] {Δ : PROP} {Ψ : α → PROP}
     (h : Δ ⊢ Jingle.all Ψ) : ∀ x, Δ ⊢ Ψ x :=
   fun x => h.trans (forall_elim x)
 
@@ -88,6 +88,8 @@ private def RevertState.revertLeanForallHyp
   -- printing of Jingle.all breaks
   have Φ : Q($α → $prop) :=
     match Φ with | .lam n t b _ => .lam n t b .default | e => e
+  let some _ ← ProofModeM.trySynthInstanceQ q(Quantifiers $prop)
+    | throwIPMError "this proof step needs quantifiers on {prop}"
   let goal' : Q($prop) := q(Jingle.all $Φ)
   have pf' : Q(($e ⊢ $goal') → ($origE ⊢ $origGoal)) :=
     ← withLocalDeclDQ `h q($e ⊢ Jingle.all $Φ) fun h => do

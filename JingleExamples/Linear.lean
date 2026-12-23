@@ -22,8 +22,6 @@ def residual (P Q : Claim) : Claim :=
 Only the marked model laws are deferred in this example. -/
 instance counted : BI Claim where
   entails P Q := ∀ n, P.holds n → Q.holds n
-  meet S := ⟨fun n => ∀ P, S P → P.holds n, false⟩
-  join S := ⟨fun n => ∃ P, S P ∧ P.holds n, false⟩
   emp := owns 0
   pure p := ⟨fun _ => p, false⟩
   and P Q := ⟨fun n => P.holds n ∧ Q.holds n, false⟩
@@ -33,8 +31,6 @@ instance counted : BI Claim where
   wand := residual
   refl := fun _ h => h
   trans h k := fun n hp => k n (h n hp)
-  meet_spec := by sorry -- GAP L01
-  join_spec := by sorry -- GAP L02
   pure_spec := by sorry -- GAP L03
   and_spec := by sorry -- GAP L04
   or_spec := by sorry -- GAP L05
@@ -63,9 +59,26 @@ theorem sameMeaning (n : Nat) :
   ⟨fun _ h => h, fun _ h => h⟩
 
 theorem client (P : Claim) : (owns 1 -∗ P) ∗ owns 1 ⊢ P := by
+  fail_if_success have _ : Quantifiers Claim := inferInstance
   iintro ⟨Hrun, Hcoin⟩
   fail_if_success iclear Hcoin
   iapply Hrun
   iexact Hcoin
 
+namespace Quantified
+
+/-- Opt into quantification only for proofs using unbounded families. -/
+scoped instance bounds : Quantifiers Claim where
+  meet S := ⟨fun n => ∀ P, S P → P.holds n, false⟩
+  join S := ⟨fun n => ∃ P, S P ∧ P.holds n, false⟩
+  meet_spec := by sorry -- GAP L01
+  join_spec := by sorry -- GAP L02
+
+theorem indexed (P : Nat → Claim) :
+    (∃ n, P n) ∗ owns 1 ⊢ ∃ n, owns 1 ∗ P n := by
+  iintro ⟨⟨%n, HP⟩, Hcoin⟩
+  iexists n
+  iframe
+
+end Quantified
 end JingleExamples.Linear

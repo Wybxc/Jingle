@@ -30,7 +30,7 @@ instance or_intuitionistic [BI PROP] [Persistence PROP] (P Q : PROP) [Intuitioni
     Intuitionistic iprop(P ∨ Q) where
   intuitionistic := (or_mono intuitionistic intuitionistic).trans intuitionistically_or_mpr
 
-instance exists_intuitionistic [BI PROP] [Persistence PROP] (Φ : α → PROP) [∀ x, Intuitionistic (Φ x)] :
+instance exists_intuitionistic [BI PROP] [Quantifiers PROP] [Persistence PROP] (Φ : α → PROP) [∀ x, Intuitionistic (Φ x)] :
     Intuitionistic iprop(∃ x, Φ x) where
   intuitionistic := (exists_mono fun _ => intuitionistic).trans intuitionistically_exists_mpr
 

@@ -17,10 +17,7 @@ public section
 open BI
 
 theorem from_exists_intro [MoBI PROP] {Φ : α → PROP} {P Q : PROP} [inst : FromExists P Φ]
-    (a : α) (h : P ⊢ Q) : Φ a ⊢ Q := calc
-  _ ⊢ ∃ a, Φ a := exists_intro a
-  _ ⊢ P := inst.from_exists
-  _ ⊢ Q := h
+    (a : α) (h : P ⊢ Q) : Φ a ⊢ Q := (inst.from_exists a).trans h
 
 public meta section
 open Lean Elab Tactic Meta Qq

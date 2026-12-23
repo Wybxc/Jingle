@@ -20,7 +20,7 @@ A client supplies the interpretation of its assertions. The first example works 
 resources. The second one explicitly asks for a model's persistence operation.
 Neither uses a program logic.
 
-* [BI](Jingle/BI/Base.lean) gives the operations and laws. Entailment is a preorder.
+* [BI](Jingle/BI/Base.lean) gives the operations and laws. Entailment is a preorder. Quantifiers and antisymmetry are optional.
 * [ProofMode](Jingle/ProofMode.lean) provides tactics and extensible rule classes.
 * [Spatial tests](JingleTest/Spatial.lean) and [update tests](JingleTest/Modal.lean) exercise independent capabilities.
 * [Guarded induction](JingleTest/Guarded.lean) is an optional import.
@@ -34,12 +34,13 @@ and a borrowing modality with `FromModal` and `ElimModal`. The ordinary tactics 
 a theorem and [backtracking](Jingle/ProofMode/Search.lean). Failed candidates leave no pending goals.
 
 [Linear](JingleExamples/Linear.lean) is an unfinished model of consumable units. Ten model
-laws in `counted` are marked `sorry`. Its client demonstrates the interface under those
+laws across `counted` and `Quantified.bounds` are marked `sorry`. Its client demonstrates the interface under those
 assumptions. Neither the library nor the other two examples import the unfinished model.
 
 ## Build
 
 Install [elan](https://github.com/leanprover/elan) and Git. Run `lake build` and `lake test`.
+For the dependency audit and the runnable examples, run `python3 scripts/check.py`.
 Lean is pinned by [lean-toolchain](lean-toolchain). The only package dependencies are Qq and Batteries.
 
 This is an early design. The API can change. Pin a commit when using the package.

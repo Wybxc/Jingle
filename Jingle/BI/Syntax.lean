@@ -65,14 +65,14 @@ delab_rule Connectives.imp
 /-- A delaborator for the universal quantifier. -/
 @[app_delab Jingle.all]
 meta def delabBIForall : PrettyPrinter.Delaborator.Delab :=
-  delabQuant 4 unpackIprop
+  delabQuant 5 unpackIprop
     (fun x xs body => `(iprop(∀ $x:ident $[$xs:ident]*, $body)))
     (fun | `(∀ $x:ident $[$xs:ident]*, $Ψ) => some (x, xs, Ψ) | _ => none)
 
 /-- A delaborator for the existential quantifier. -/
 @[app_delab Jingle.someOf]
 meta def delabBIExist : PrettyPrinter.Delaborator.Delab :=
-  delabQuant 4 unpackIprop
+  delabQuant 5 unpackIprop
     (fun x xs body => `(iprop(∃ $x:ident $[$xs:ident]*, $body)))
     (fun | `(∃ $x:ident $[$xs:ident]*, $Ψ) => some (x, xs, Ψ) | _ => none)
 

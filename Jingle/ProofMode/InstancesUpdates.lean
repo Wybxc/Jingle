@@ -72,11 +72,11 @@ instance intoAnd_bupd (P Q1 Q2 : PROP)
 
 instance fromExists_bupd (P : PROP) (Φ : α → PROP)
     [h : FromExists P Φ] : FromExists iprop(|==> P) (fun a => iprop(|==> Φ a)) where
-  from_exists := bupd_exist.trans (BasicUpdate.mono h.1)
+  from_exists a := BasicUpdate.mono (h.from_exists a)
 
 instance intoForall_bupd (P : PROP) (Φ : α → PROP)
     [h : IntoForall P Φ] : IntoForall iprop(|==> P) (fun a => iprop(|==> Φ a)) where
-  into_forall := (BasicUpdate.mono h.1).trans bupd_forall
+  into_forall a := BasicUpdate.mono (h.into_forall a)
 
 instance fromModal_bupd io (P : PROP) :
     FromModal io modality_id True iprop(|==> P) iprop(|==> P) P where
@@ -152,11 +152,11 @@ instance intoAnd_fupd E1 E2 (P Q1 Q2 : PROP)
 
 instance fromExists_fupd E1 E2 (P : PROP) (Φ : α → PROP)
     [h : FromExists P Φ] : FromExists iprop(|={E1,E2}=> P) (fun a => iprop(|={E1,E2}=> Φ a)) where
-  from_exists := fupd_exist.trans <| (mono h.from_exists)
+  from_exists a := mono (h.from_exists a)
 
 instance intoForall_fupd E1 E2 (P : PROP) (Φ : α → PROP)
     [h : IntoForall P Φ] : IntoForall iprop(|={E1,E2}=> P) (fun a => iprop(|={E1,E2}=> Φ a)) where
-  into_forall := (mono h.into_forall).trans fupd_forall
+  into_forall a := mono (h.into_forall a)
 
 instance fromModal_fupd E io (P : PROP) :
     FromModal io modality_id True iprop(|={E}=> P) iprop(|={E}=> P) P where
@@ -200,7 +200,7 @@ instance addModal_fupd E1 E2 (P Q : PROP) :
       _ ⊢ |={E1}=> (|={E1,E2}=> Q)            := mono wand_elim_left
       _ ⊢ |={E1, E2}=> Q                      := trans
 
-instance elimAcc_bupd {X} (α β : X → PROP) mγ (Q : PROP) :
+instance elimAcc_bupd [Quantifiers PROP] {X} (α β : X → PROP) mγ (Q : PROP) :
     ElimAcc True upd upd α β mγ
     iprop(|==> Q)
     iprop(fun x => (|==> β x ∗ (mγ x -∗? |==> Q))) where
@@ -222,7 +222,7 @@ instance elimAcc_bupd {X} (α β : X → PROP) mγ (Q : PROP) :
       iapply Hfin
       iexact Hclose
 
-instance elimAcc_fupd {X} E1 E2 E (α β : X → PROP) mγ (Q : PROP) :
+instance elimAcc_fupd [Quantifiers PROP] {X} E1 E2 E (α β : X → PROP) mγ (Q : PROP) :
     ElimAcc True (shift E1 E2) (shift E2 E1) α β mγ
     iprop(|={E1,E}=> Q)
     (fun x => iprop(|={E2}=> β x ∗ (mγ x -∗? |={E1,E}=> Q))) where

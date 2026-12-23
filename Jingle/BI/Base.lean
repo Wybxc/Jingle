@@ -12,8 +12,6 @@ namespace Jingle
 
 class OrderOps (PROP : Type u) where
   entails : PROP → PROP → Prop
-  meet : (PROP → Prop) → PROP
-  join : (PROP → Prop) → PROP
 
 class Connectives (PROP : Type u) where
   emp : PROP
@@ -36,11 +34,16 @@ local infix:26 " ⊣⊢ " => Equivalent
 local infixr:36 " ∗ " => Connectives.sep
 local infixr:27 " -∗ " => Connectives.wand
 
-/-- A preorder with set-indexed bounds. These bounds interpret quantifiers
-over any Lean sort by taking the range of the assertion family. -/
-class QuantifiedOrder (PROP : Type u) extends OrderOps PROP where
+/-- Entailment is a preorder. -/
+class Entailment (PROP : Type u) extends OrderOps PROP where
   refl {P : PROP} : P ⊢ P
   trans {P Q R : PROP} : (P ⊢ Q) → (Q ⊢ R) → P ⊢ R
+
+/-- Optional set-indexed bounds interpret quantifiers over any Lean sort.
+Spatial and propositional proofs do not need this class. -/
+class Quantifiers (PROP : Type u) [OrderOps PROP] where
+  meet : (PROP → Prop) → PROP
+  join : (PROP → Prop) → PROP
   meet_spec {P : PROP} {S : PROP → Prop} : (P ⊢ meet S) ↔ ∀ Q, S Q → P ⊢ Q
   join_spec {S : PROP → Prop} {Q : PROP} : (join S ⊢ Q) ↔ ∀ P, S P → P ⊢ Q
 
@@ -48,9 +51,9 @@ class QuantifiedOrder (PROP : Type u) extends OrderOps PROP where
 class Extensional (PROP : Type u) [OrderOps PROP] : Prop where
   antisymm {P Q : PROP} : (P ⊢ Q) → (Q ⊢ P) → P = Q
 
-/-- Quantified BI. Both implications are residuals. The monoid laws hold
+/-- Propositional BI with pure propositions. Both implications are residuals. The monoid laws hold
 up to mutual entailment, including in non-antisymmetric models. -/
-class BI (PROP : Type u) extends QuantifiedOrder PROP, Connectives PROP where
+class BI (PROP : Type u) extends Entailment PROP, Connectives PROP where
   pure_spec {p : Prop} {Q : PROP} : (Connectives.pure p ⊢ Q) ↔ (p → ∀ P : PROP, P ⊢ Q)
   and_spec {P Q R : PROP} : (P ⊢ and Q R) ↔ (P ⊢ Q) ∧ (P ⊢ R)
   or_spec {P Q R : PROP} : (or P Q ⊢ R) ↔ (P ⊢ R) ∧ (Q ⊢ R)
@@ -63,11 +66,11 @@ class BI (PROP : Type u) extends QuantifiedOrder PROP, Connectives PROP where
 end Laws
 
 /-- Quantify over any Lean sort by taking a bound of the range. -/
-def all [OrderOps PROP] {α : Sort _} (P : α → PROP) : PROP :=
-  meet fun p => ∃ a, P a = p
+def all [OrderOps PROP] [Quantifiers PROP] {α : Sort _} (P : α → PROP) : PROP :=
+  Quantifiers.meet fun p => ∃ a, P a = p
 
-def someOf [OrderOps PROP] {α : Sort _} (P : α → PROP) : PROP :=
-  join fun p => ∃ a, P a = p
+def someOf [OrderOps PROP] [Quantifiers PROP] {α : Sort _} (P : α → PROP) : PROP :=
+  Quantifiers.join fun p => ∃ a, P a = p
 
 def affinely [Connectives PROP] (P : PROP) : PROP := and emp P
 

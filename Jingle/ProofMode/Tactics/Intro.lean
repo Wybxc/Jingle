@@ -24,7 +24,7 @@ theorem imp_intro_drop [MoBI PROP] {P Q A1 A2 : PROP}
 
 theorem from_forall_intro [MoBI PROP] {P Q : PROP} {Φ : α → PROP} [inst : FromForall Q Φ]
     (h : ∀ a, P ⊢ Φ a) : P ⊢ Q :=
-  (forall_intro h).trans inst.1
+  inst.from_forall h
 
 theorem imp_intro_intuitionistic [MoBI PROP] {P Q A1 A2 B : PROP}
     [FromImp Q A1 A2] [inst : IntoPersistently false A1 B] (h : P ∗ □ B ⊢ A2) : P ⊢ Q := by

@@ -22,11 +22,11 @@ open BI Jingle.Std
 theorem false_elim' [MoBI PROP] {P Q : PROP} : P ∗ □?p False ⊢ Q :=
   wand_elim_swap <| intuitionisticallyIf_elim.trans false_elim
 
-theorem exists_elim' [MoBI PROP] [BIPersistentlyExist PROP] {p} {P A Q : PROP} {Φ : α → PROP}
+theorem exists_elim' [MoBI PROP] [Quantifiers PROP] [BIPersistentlyExist PROP] {p} {P A Q : PROP} {Φ : α → PROP}
     [inst : IntoExists A Φ] (h : ∀ a, P ∗ □?p Φ a ⊢ Q) : P ∗ □?p A ⊢ Q := by
   calc
     _ ⊢ P ∗ ∃ a, □?p Φ a :=
-        sep_mono_right <| (intuitionisticallyIf_mono inst.1).trans intuitionisticallyIf_exists.mp
+        sep_mono_right <| (intuitionisticallyIf_mono (inst.into_exists exists_intro)).trans intuitionisticallyIf_exists.mp
     _ ⊢ ∃ a, P ∗ □?p Φ a := sep_exists_left.mp
     _ ⊢ Q                := exists_elim h
 
@@ -34,11 +34,9 @@ theorem exists_elim' [MoBI PROP] [BIPersistentlyExist PROP] {p} {P A Q : PROP} {
 lands in the spatial context. Corresponds to the `q = false` branch of Rocq's
 `tac_exist_destruct`. -/
 theorem exists_elim_spatial' [MoBI PROP] {p} {P A Q : PROP} {Φ : α → PROP}
-    [inst : IntoExists A Φ] (h : ∀ a, P ∗ Φ a ⊢ Q) : P ∗ □?p A ⊢ Q := by
-  calc
-    _ ⊢ P ∗ ∃ a, Φ a := sep_mono_right <| intuitionisticallyIf_elim.trans inst.into_exists
-    _ ⊢ ∃ a, P ∗ Φ a := sep_exists_left.mp
-    _ ⊢ Q            := exists_elim h
+    [inst : IntoExists A Φ] (h : ∀ a, P ∗ Φ a ⊢ Q) : P ∗ □?p A ⊢ Q :=
+  wand_elim_swap <| intuitionisticallyIf_elim.trans <|
+    inst.into_exists fun a => wand_intro_left (h a)
 
 theorem sep_and_elim_left [MoBI PROP] {P A Q A1 A2 : PROP} [inst : IntoAnd p A A1 A2]
     (h : P ∗ □?p A1 ⊢ Q) : P ∗ □?p A ⊢ Q :=
@@ -60,7 +58,7 @@ theorem and_elim_intuitionistic [MoBI PROP] {P A Q A1 A2 : PROP} [inst : IntoAnd
   _ ⊢ (P ∗ □ A1) ∗ □ A2 := sep_assoc.2
   _ ⊢ Q                 := wand_elim h
 
-theorem or_elim' [MoBI PROP] [BIPersistentlyExist PROP] {p} {P A Q A1 A2 : PROP}
+theorem or_elim' [MoBI PROP] [Quantifiers PROP] [BIPersistentlyExist PROP] {p} {P A Q A1 A2 : PROP}
     [inst : IntoOr A A1 A2]
     (h1 : P ∗ □?p A1 ⊢ Q) (h2 : P ∗ □?p A2 ⊢ Q) : P ∗ □?p A ⊢ Q := calc
   _ ⊢ P ∗ (□?p A1 ∨ □?p A2)   :=
@@ -132,9 +130,10 @@ private def iCasesExists {prop : Q(Type u)} {bi : Q(MoBI $prop)} (pat : TSyntax 
         | throwIPMError "unable to parse the Jingle context {tm'}"
       return (← k hyps' p' (Expr.headBeta (← instantiateMVars B)) (← instantiateMVars goal'))
   have : $hyps.tm =Q $P := ⟨⟩
-  match ← ProofModeM.trySynthInstanceQ q(BIPersistentlyExist $prop) with
-  | .some _ => return q(exists_elim' $(← mkPf p))
-  | .none   => return q(exists_elim_spatial' $(← mkPf q(false)))
+  if let some _ ← ProofModeM.trySynthInstanceQ q(Quantifiers $prop) then
+    if let some _ ← ProofModeM.trySynthInstanceQ q(BIPersistentlyExist $prop) then
+      return q(exists_elim' $(← mkPf p))
+  return q(exists_elim_spatial' $(← mkPf q(false)))
 
 /-- Destruct a conjunction hypothesis `A` and continue with only its left or right component. -/
 private def iCasesAndLR {prop : Q(Type u)} (bi : Q(MoBI $prop))
@@ -194,12 +193,11 @@ private def iCasesOr {prop : Q(Type u)} {bi : Q(MoBI $prop)}
   let A2 ← mkFreshExprMVarQ q($prop)
   let .some _ ← ProofModeM.trySynthInstanceQ q(IntoOr $A $A1 $A2)
     | throwIPMError "{A} is not a disjunction"
-  match ← ProofModeM.trySynthInstanceQ q(BIPersistentlyExist $prop) with
-  | .some _ =>
-    return q(or_elim' (A1 := $A1) (A2 := $A2) $(← k1 p A1) $(← k2 p A2))
-  | .none =>
-    return q(or_elim_spatial' (A1 := $A1) (A2 := $A2)
-      $(← k1 q(false) A1) $(← k2 q(false) A2))
+  if let some _ ← ProofModeM.trySynthInstanceQ q(Quantifiers $prop) then
+    if let some _ ← ProofModeM.trySynthInstanceQ q(BIPersistentlyExist $prop) then
+      return q(or_elim' (A1 := $A1) (A2 := $A2) $(← k1 p A1) $(← k2 p A2))
+  return q(or_elim_spatial' (A1 := $A1) (A2 := $A2)
+    $(← k1 q(false) A1) $(← k2 q(false) A2))
 
 /--
 Destruct a persistent hypothesis `A` by turning it into an explicit `□ B` and continuing with

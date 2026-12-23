@@ -14,6 +14,7 @@ section
 variable {A : Type u} [BI A]
 
 theorem swap (P Q : A) : P ∗ Q ⊢ Q ∗ P := by
+  fail_if_success have _ : Quantifiers A := inferInstance
   fail_if_success have _ : Persistence A := inferInstance
   fail_if_success have _ : BasicUpdate A := inferInstance
   fail_if_success have _ : MaskedUpdate A := inferInstance
@@ -35,7 +36,18 @@ theorem oneUse (P : A) : P ⊢ P := by
   iintro HP
   iexact HP
 
-theorem quantified (P : Nat → A) (Q : A) :
+theorem alternatives (P Q : A) : (P ∨ Q) ⊢ Q ∨ P := by
+  iintro (HP | HQ)
+  · iright
+    iexact HP
+  · ileft
+    iexact HQ
+
+theorem purePremise (P : A) (p : Prop) : P ⊢ ⌜p⌝ → P := by
+  iintro HP %hp
+  iexact HP
+
+theorem quantified [Quantifiers A] (P : Nat → A) (Q : A) :
     (∃ n, P n) ∗ Q ⊢ ∃ n, Q ∗ P n := by
   iintro ⟨⟨%n, HP⟩, HQ⟩
   iexists n

@@ -16,18 +16,21 @@ open Lean
 
 namespace BI
 section
-variable [QuantifiedOrder PROP] {P Q R : PROP}
+variable [Entailment PROP] {P Q R : PROP}
 
-theorem entails_refl : P ⊢ P := QuantifiedOrder.refl
-theorem entails_trans (h : P ⊢ Q) (k : Q ⊢ R) : P ⊢ R := QuantifiedOrder.trans h k
+theorem entails_refl : P ⊢ P := Entailment.refl
+theorem entails_trans (h : P ⊢ Q) (k : Q ⊢ R) : P ⊢ R := Entailment.trans h k
+
+open Quantifiers
+variable [Quantifiers PROP]
 theorem sForall_intro {Ψ : PROP → Prop} (h : ∀ p, Ψ p → P ⊢ p) : P ⊢ meet Ψ :=
-  QuantifiedOrder.meet_spec.mpr h
+  Quantifiers.meet_spec.mpr h
 theorem sForall_elim {Ψ : PROP → Prop} {p : PROP} (h : Ψ p) : meet Ψ ⊢ p :=
-  QuantifiedOrder.meet_spec.mp entails_refl p h
+  Quantifiers.meet_spec.mp entails_refl p h
 theorem sExists_intro {Ψ : PROP → Prop} {p : PROP} (h : Ψ p) : p ⊢ join Ψ :=
-  QuantifiedOrder.join_spec.mp entails_refl p h
+  Quantifiers.join_spec.mp entails_refl p h
 theorem sExists_elim {Φ : PROP → Prop} (h : ∀ p, Φ p → p ⊢ Q) : join Φ ⊢ Q :=
-  QuantifiedOrder.join_spec.mpr h
+  Quantifiers.join_spec.mpr h
 end
 
 section
@@ -98,7 +101,8 @@ theorem _root_.Jingle.Equivalent.ofMono [BI PROP1] [BI PROP2] {mod : PROP1 → P
   fun h => ⟨mono h.1, mono h.2⟩
 
 export Jingle.Connectives (emp pure and or imp sep wand)
-export Jingle.OrderOps (entails meet join)
+export Jingle.OrderOps (entails)
+export Jingle.Quantifiers (meet join)
 export Jingle.Persistence (keep)
 export Jingle (affinely box all someOf Equivalent)
 export BIBase (iff wandIff absorbingly persistentlyIf affinelyIf absorbinglyIf

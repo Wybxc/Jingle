@@ -144,7 +144,7 @@ instance frame_persistently [MoBI PROP] (R P Q Q' : PROP)
     _ ⊢ <pers> P              := persistently_mono h1.frame
 
 @[ipm_backtrack]
-instance frame_forall {α} [MoBI PROP] p R (Φ Ψ : α → PROP)
+instance frame_forall {α} [MoBI PROP] [Quantifiers PROP] p R (Φ Ψ : α → PROP)
     [h : ∀ a, FrameInstantiateExistDisabled p R (Φ a) (Ψ a)] :
     Frame p R iprop(∀ x, Φ x) iprop(∀ x, Ψ x) where
   frame := forall_intro fun a =>
@@ -257,12 +257,12 @@ theorem frame_or [MoBI PROP] p (R P1 P2 Q1 Q2 Q' : PROP)
     _ ⊢ □?p R ∗ Q1 ∨ □?p R ∗ Q2 := sep_or_left.mp
     _ ⊢ P1 ∨ P2                 := or_mono h1.frame h2.frame
 
-theorem frame_exist [MoBI PROP] {α} (p : Bool) (R : PROP) (Φ : α → PROP)
+theorem frame_exist [MoBI PROP] [Quantifiers PROP] {α} (p : Bool) (R : PROP) (Φ : α → PROP)
     (a : α) (Q : PROP) (inst : Frame p R (Φ a) Q) :
     Frame p R iprop(Jingle.someOf Φ) Q where
   frame := inst.frame.trans <| exists_intro a
 
-theorem frame_exist_no_instantiate [MoBI PROP] {α} (p : Bool) (R : PROP) (Φ Ψ : α → PROP)
+theorem frame_exist_no_instantiate [MoBI PROP] [Quantifiers PROP] {α} (p : Bool) (R : PROP) (Φ Ψ : α → PROP)
     (inst : ∀ a, Frame p R (Φ a) (Ψ a)) :
     Frame p R iprop(Jingle.someOf Φ) iprop(Jingle.someOf Ψ) where
   frame := sep_exists_left.mp.trans <|
@@ -417,7 +417,8 @@ def frameExist : SynthTactic := fun e => do
   have _bi : Q(MoBI $prop) := bi
   have p : Q(Bool) := p
   have R : Q($prop) := R
-  let_expr Jingle.someOf _ _ α Φ := P | return .continue
+  let_expr Jingle.someOf _ _ quantifiers α Φ := P | return .continue
+  have _q : Q(Quantifiers $prop) := quantifiers
 
   let .sort v ← inferType α | return .continue
   have α : Q(Sort v) := α

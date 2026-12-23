@@ -22,3 +22,5 @@ jobs:
           build: "true"
           test: "true"
           lint: "false"
+      - name: Audit proof dependencies and check guide examples
+        run: python3 scripts/check.py

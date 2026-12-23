@@ -21,10 +21,10 @@ class BIPositive (PROP : Type _) [BI PROP] where
   affinely_sep_l {P Q : PROP} : <affine> (P ∗ Q) ⊢ <affine> P ∗ Q
 export BIPositive (affinely_sep_l)
 
-class BIPersistentlyForall (PROP : Type _) [BI PROP] [Persistence PROP] where
+class BIPersistentlyForall (PROP : Type _) [BI PROP] [Quantifiers PROP] [Persistence PROP] where
   persistently_sForall_2 (Ψ : PROP → Prop) : (∀ p, ⌜Ψ p⌝ → <pers> p) ⊢ <pers> (meet Ψ)
 
-class BIPersistentlyExist (PROP : Type _) [BI PROP] [Persistence PROP] where
+class BIPersistentlyExist (PROP : Type _) [BI PROP] [Quantifiers PROP] [Persistence PROP] where
   persistently_sExists_1 (Ψ : PROP → Prop) : <pers> (join Ψ) ⊢ ∃ p, ⌜Ψ p⌝ ∧ <pers> p
 
 section PersistentlyExistDiscrete
@@ -34,7 +34,7 @@ A discrete BI whose keep modality is
 `<pers> P := ⌜emp ⊢ P⌝` validates `BIPersistentlyExist` as soon as it satisfies the
 "existential property" `(emp ⊢ ∃ x, Φ x) → ∃ x, emp ⊢ Φ x`.
 -/
-theorem BIPersistentlyExist.ofDiscrete {PROP : Type _} [BI PROP] [Persistence PROP]
+theorem BIPersistentlyExist.ofDiscrete {PROP : Type _} [BI PROP] [Quantifiers PROP] [Persistence PROP]
     (existential : ∀ {Ψ : PROP → Prop}, (emp ⊢ join Ψ) → ∃ p, Ψ p ∧ (emp ⊢ p))
     (persistently_eq : ∀ P : PROP, iprop(<pers> P) = iprop(⌜emp ⊢ P⌝)) :
     BIPersistentlyExist PROP where

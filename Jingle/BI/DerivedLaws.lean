@@ -137,37 +137,37 @@ theorem imp_congr_left [BI PROP] {P P' Q : PROP} (h : P ⊣⊢ P') : (P → Q) �
 theorem imp_congr_right [BI PROP] {P Q Q' : PROP} (h : Q ⊣⊢ Q') : (P → Q) ⊣⊢ (P → Q') :=
   imp_congr .rfl h
 
-theorem forall_intro [BI PROP] {P : PROP} {Ψ : α → PROP} (h : ∀ a, P ⊢ Ψ a) : P ⊢ ∀ a, Ψ a :=
+theorem forall_intro [BI PROP] [Quantifiers PROP] {P : PROP} {Ψ : α → PROP} (h : ∀ a, P ⊢ Ψ a) : P ⊢ ∀ a, Ψ a :=
   sForall_intro fun _ ⟨_, eq⟩ => eq ▸ h _
 
-theorem forall_elim [BI PROP] {Ψ : α → PROP} (a : α) : (∀ a, Ψ a) ⊢ Ψ a := sForall_elim ⟨_, rfl⟩
+theorem forall_elim [BI PROP] [Quantifiers PROP] {Ψ : α → PROP} (a : α) : (∀ a, Ψ a) ⊢ Ψ a := sForall_elim ⟨_, rfl⟩
 
-theorem forall_elim_trans [BI PROP] {Ψ : α → PROP} {P : PROP} (h : P ⊢ ∀ a, Ψ a) :
+theorem forall_elim_trans [BI PROP] [Quantifiers PROP] {Ψ : α → PROP} {P : PROP} (h : P ⊢ ∀ a, Ψ a) :
   ∀ (a : α), P ⊢ Ψ a := fun a => h.trans (forall_elim a)
 
 @[rw_mono_rule]
-theorem forall_mono [BI PROP] {Φ Ψ : α → PROP} (h : ∀ a, Φ a ⊢ Ψ a) : (∀ a, Φ a) ⊢ ∀ a, Ψ a :=
+theorem forall_mono [BI PROP] [Quantifiers PROP] {Φ Ψ : α → PROP} (h : ∀ a, Φ a ⊢ Ψ a) : (∀ a, Φ a) ⊢ ∀ a, Ψ a :=
   forall_intro fun a => (forall_elim a).trans (h a)
 
 @[rw_mono_rule]
-theorem forall_congr [BI PROP] {Φ Ψ : α → PROP} (h : ∀ a, Φ a ⊣⊢ Ψ a) : (∀ a, Φ a) ⊣⊢ ∀ a, Ψ a :=
+theorem forall_congr [BI PROP] [Quantifiers PROP] {Φ Ψ : α → PROP} (h : ∀ a, Φ a ⊣⊢ Ψ a) : (∀ a, Φ a) ⊣⊢ ∀ a, Ψ a :=
   ⟨forall_mono fun a => (h a).1, forall_mono fun a => (h a).2⟩
 
-theorem exists_intro [BI PROP] {Ψ : α → PROP} (a : α) : Ψ a ⊢ ∃ a, Ψ a :=
+theorem exists_intro [BI PROP] [Quantifiers PROP] {Ψ : α → PROP} (a : α) : Ψ a ⊢ ∃ a, Ψ a :=
   sExists_intro ⟨_, rfl⟩
 
-theorem exists_intro_trans [BI PROP] {P : PROP} {Ψ : α → PROP} (a : α) (h : P ⊢ Ψ a) :
+theorem exists_intro_trans [BI PROP] [Quantifiers PROP] {P : PROP} {Ψ : α → PROP} (a : α) (h : P ⊢ Ψ a) :
     P ⊢ ∃ a, Ψ a := h.trans (exists_intro a)
 
-theorem exists_elim [BI PROP] {Φ : α → PROP} {Q : PROP} (h : ∀ a, Φ a ⊢ Q) : (∃ a, Φ a) ⊢ Q :=
+theorem exists_elim [BI PROP] [Quantifiers PROP] {Φ : α → PROP} {Q : PROP} (h : ∀ a, Φ a ⊢ Q) : (∃ a, Φ a) ⊢ Q :=
   sExists_elim fun _ ⟨_, eq⟩ => eq ▸ h _
 
 @[rw_mono_rule]
-theorem exists_mono [BI PROP] {Φ Ψ : α → PROP} (h : ∀ a, Φ a ⊢ Ψ a) : (∃ a, Φ a) ⊢ ∃ a, Ψ a :=
+theorem exists_mono [BI PROP] [Quantifiers PROP] {Φ Ψ : α → PROP} (h : ∀ a, Φ a ⊢ Ψ a) : (∃ a, Φ a) ⊢ ∃ a, Ψ a :=
   exists_elim fun a => (h a).trans (exists_intro a)
 
 @[rw_mono_rule]
-theorem exists_congr [BI PROP] {Φ Ψ : α → PROP} (h : ∀ a, Φ a ⊣⊢ Ψ a) : (∃ a, Φ a) ⊣⊢ ∃ a, Ψ a :=
+theorem exists_congr [BI PROP] [Quantifiers PROP] {Φ Ψ : α → PROP} (h : ∀ a, Φ a ⊣⊢ Ψ a) : (∃ a, Φ a) ⊣⊢ ∃ a, Ψ a :=
   ⟨exists_mono fun a => (h a).1, exists_mono fun a => (h a).2⟩
 
 theorem and_self [BI PROP] {P : PROP} : P ∧ P ⊣⊢ P := ⟨and_elim_l, and_intro .rfl .rfl⟩
@@ -235,7 +235,7 @@ theorem imp_trans [BI PROP] {P Q R : PROP} : (P → Q) ∧ (Q → R) ⊢ P → R
 theorem false_imp [BI PROP] {P : PROP} : (False → P) ⊣⊢ True :=
   ⟨true_intro, imp_intro <| and_elim_r.trans false_elim⟩
 
-theorem exists_impl_forall [BI PROP] {Ψ : α → PROP} {P : PROP} :
+theorem exists_impl_forall [BI PROP] [Quantifiers PROP] {Ψ : α → PROP} {P : PROP} :
     ((∃ x, Ψ x) → P) ⊣⊢ ∀ x, Ψ x → P := by
   constructor
   · exact forall_intro fun x => imp_mono_left (exists_intro x)
@@ -245,23 +245,23 @@ theorem exists_impl_forall [BI PROP] {Ψ : α → PROP} {P : PROP} :
       _ ⊢ (Ψ x → P) ∧ Ψ x      := and_mono_left <| forall_elim x
       _ ⊢ P                    := imp_elim_left
 
-theorem forall_unit [BI PROP] {Ψ : Unit → PROP} : (∀ x, Ψ x) ⊣⊢ Ψ () :=
+theorem forall_unit [BI PROP] [Quantifiers PROP] {Ψ : Unit → PROP} : (∀ x, Ψ x) ⊣⊢ Ψ () :=
   ⟨forall_elim (), forall_intro fun () => .rfl⟩
 
-theorem exists_unit [BI PROP] {Ψ : Unit → PROP} : (∃ x, Ψ x) ⊣⊢ Ψ () :=
+theorem exists_unit [BI PROP] [Quantifiers PROP] {Ψ : Unit → PROP} : (∃ x, Ψ x) ⊣⊢ Ψ () :=
   ⟨exists_elim fun () => .rfl, exists_intro ()⟩
 
-theorem exists_exists [BI PROP] {Ψ : α → β → PROP} : (∃ x y, Ψ x y) ⊣⊢ (∃ y x, Ψ x y) :=
+theorem exists_exists [BI PROP] [Quantifiers PROP] {Ψ : α → β → PROP} : (∃ x y, Ψ x y) ⊣⊢ (∃ y x, Ψ x y) :=
   ⟨exists_elim fun x => exists_elim fun y =>
      (exists_intro (Ψ:=fun x => Ψ x y) x).trans (exists_intro (Ψ:=fun y => (∃ x, Ψ x y)) y),
    exists_elim fun y => exists_elim fun x =>
      (exists_intro (Ψ:=fun y => Ψ x y) y).trans (exists_intro (Ψ:=fun x => (∃ y, Ψ x y)) x)⟩
 
-theorem forall_forall [BI PROP] {Ψ : α → β → PROP} : (∀ x y, Ψ x y) ⊣⊢ (∀ y x, Ψ x y) :=
+theorem forall_forall [BI PROP] [Quantifiers PROP] {Ψ : α → β → PROP} : (∀ x y, Ψ x y) ⊣⊢ (∀ y x, Ψ x y) :=
   ⟨forall_intro fun y => forall_intro fun x => (forall_elim x).trans (forall_elim y),
    forall_intro fun x => forall_intro fun y => (forall_elim y).trans (forall_elim x)⟩
 
-theorem exists_forall [BI PROP] {Ψ : α → β → PROP} : (∃ x, ∀ y, Ψ x y) ⊢ (∀ y, ∃ x, Ψ x y) :=
+theorem exists_forall [BI PROP] [Quantifiers PROP] {Ψ : α → β → PROP} : (∃ x, ∀ y, Ψ x y) ⊢ (∀ y, ∃ x, Ψ x y) :=
   forall_intro fun y => exists_elim fun x =>
     (forall_elim y).trans (exists_intro (Ψ := fun x => Ψ x y) x)
 
@@ -290,26 +290,26 @@ theorem and_or_right [BI PROP] {P Q R : PROP} : (P ∨ Q) ∧ R ⊣⊢ (P ∧ R)
   _ ⊣⊢ (R ∧ P) ∨ (R ∧ Q) := and_or_left
   _ ⊣⊢ (P ∧ R) ∨ (Q ∧ R) := or_congr and_comm and_comm
 
-theorem and_exists_left [BI PROP] {P : PROP} {Ψ : α → PROP} : P ∧ (∃ a, Ψ a) ⊣⊢ ∃ a, P ∧ Ψ a :=
+theorem and_exists_left [BI PROP] [Quantifiers PROP] {P : PROP} {Ψ : α → PROP} : P ∧ (∃ a, Ψ a) ⊣⊢ ∃ a, P ∧ Ψ a :=
   ⟨imp_elim_swap <| exists_elim fun _ =>
     imp_intro_swap (exists_intro (Ψ := fun a => iprop(P ∧ Ψ a)) _),
    exists_elim fun _ => and_mono_right (exists_intro _)⟩
 
-theorem and_exists_right [BI PROP] {Φ : α → PROP} {P : PROP} : (∃ a, Φ a) ∧ P ⊣⊢ ∃ a, Φ a ∧ P := calc
+theorem and_exists_right [BI PROP] [Quantifiers PROP] {Φ : α → PROP} {P : PROP} : (∃ a, Φ a) ∧ P ⊣⊢ ∃ a, Φ a ∧ P := calc
   _ ⊣⊢ P ∧ ∃ a, Φ a := and_comm
   _ ⊣⊢ ∃ a, P ∧ Φ a := and_exists_left
   _ ⊣⊢ ∃ a, Φ a ∧ P := exists_congr fun _ => and_comm
 
-theorem or_exists [BI PROP] {Φ Ψ : α → PROP} : (∃ a, Φ a ∨ Ψ a) ⊣⊢ (∃ a, Φ a) ∨ (∃ a, Ψ a) :=
+theorem or_exists [BI PROP] [Quantifiers PROP] {Φ Ψ : α → PROP} : (∃ a, Φ a ∨ Ψ a) ⊣⊢ (∃ a, Φ a) ∨ (∃ a, Ψ a) :=
   ⟨exists_elim fun a => or_elim (or_intro_left_trans (exists_intro a)) (or_intro_right_trans (exists_intro a)),
    or_elim (exists_mono fun _ => or_intro_l) (exists_mono fun _ => or_intro_r)⟩
 
-theorem and_forall_ite [BI PROP] {P Q : PROP} :
+theorem and_forall_ite [BI PROP] [Quantifiers PROP] {P Q : PROP} :
     P ∧ Q ⊣⊢ all (fun b : Bool => if b then P else Q) :=
   ⟨forall_intro (·.casesOn and_elim_r and_elim_l),
    and_intro (forall_elim true) (forall_elim false)⟩
 
-theorem or_exists_ite [BI PROP] {P Q : PROP} :
+theorem or_exists_ite [BI PROP] [Quantifiers PROP] {P Q : PROP} :
     P ∨ Q ⊣⊢ someOf (fun b : Bool => if b then P else Q) :=
   ⟨or_elim (exists_intro (Ψ:=fun b => if b then P else Q) true)
            (exists_intro (Ψ:=fun b => if b then P else Q) false),
@@ -438,12 +438,12 @@ theorem sep_or_right [BI PROP] {P Q R : PROP} : (P ∨ Q) ∗ R ⊣⊢ (P ∗ R)
   _ ⊣⊢ (R ∗ P) ∨ (R ∗ Q) := sep_or_left
   _ ⊣⊢ (P ∗ R) ∨ (Q ∗ R) := or_congr sep_comm sep_comm
 
-theorem sep_exists_left [BI PROP] {P : PROP} {Ψ : α → PROP} : P ∗ (∃ a, Ψ a) ⊣⊢ ∃ a, P ∗ Ψ a :=
+theorem sep_exists_left [BI PROP] [Quantifiers PROP] {P : PROP} {Ψ : α → PROP} : P ∗ (∃ a, Ψ a) ⊣⊢ ∃ a, P ∗ Ψ a :=
   ⟨wand_elim_swap <| exists_elim fun _ =>
     wand_intro_left (exists_intro (Ψ := fun a => iprop(P ∗ Ψ a)) _),
    exists_elim fun _ => sep_mono_right (exists_intro _)⟩
 
-theorem sep_exists_right [BI PROP] {Φ : α → PROP} {Q : PROP} : (∃ a, Φ a) ∗ Q ⊣⊢ ∃ a, Φ a ∗ Q := calc
+theorem sep_exists_right [BI PROP] [Quantifiers PROP] {Φ : α → PROP} {Q : PROP} : (∃ a, Φ a) ∗ Q ⊣⊢ ∃ a, Φ a ∗ Q := calc
   _ ⊣⊢ Q ∗ ∃ a, Φ a := sep_comm
   _ ⊣⊢ ∃ a, Q ∗ Φ a := sep_exists_left
   _ ⊣⊢ ∃ a, Φ a ∗ Q := exists_congr fun _ => sep_comm
@@ -474,10 +474,10 @@ theorem sep_and_left [BI PROP] {P Q R : PROP} : P ∗ (Q ∧ R) ⊢ (P ∗ Q) �
 theorem sep_and_right [BI PROP] {P Q R : PROP} : (P ∧ Q) ∗ R ⊢ (P ∗ R) ∧ (Q ∗ R) :=
   and_intro (sep_mono_left and_elim_l) (sep_mono_left and_elim_r)
 
-theorem sep_forall_left [BI PROP] {P : PROP} {Ψ : α → PROP} : P ∗ (∀ a, Ψ a) ⊢ ∀ a, P ∗ Ψ a :=
+theorem sep_forall_left [BI PROP] [Quantifiers PROP] {P : PROP} {Ψ : α → PROP} : P ∗ (∀ a, Ψ a) ⊢ ∀ a, P ∗ Ψ a :=
   forall_intro (sep_mono_right <| forall_elim ·)
 
-theorem sep_forall_right [BI PROP] {Φ : α → PROP} {Q : PROP} : (∀ a, Φ a) ∗ Q ⊢ ∀ a, Φ a ∗ Q :=
+theorem sep_forall_right [BI PROP] [Quantifiers PROP] {Φ : α → PROP} {Q : PROP} : (∀ a, Φ a) ∗ Q ⊢ ∀ a, Φ a ∗ Q :=
   forall_intro (sep_mono_left <| forall_elim ·)
 
 theorem wand_rfl [BI PROP] {P : PROP} : ⊢ P -∗ P := wand_intro emp_sep.1
@@ -548,7 +548,7 @@ theorem wandIff_trans [BI PROP] {P Q R : PROP} :
       _ ⊢ (R -∗ Q) ∗ (Q -∗ P) := sep_comm.mp
       _ ⊢ R -∗ P              := wand_trans
 
-theorem exists_wand_forall [BI PROP] {P : PROP} {Ψ : α → PROP} :
+theorem exists_wand_forall [BI PROP] [Quantifiers PROP] {P : PROP} {Ψ : α → PROP} :
     ((∃ x, Ψ x) -∗ P) ⊣⊢ (∀ x, Ψ x -∗ P) := by
   constructor
   · exact forall_intro (wand_mono_left <| exists_intro ·)
@@ -680,22 +680,22 @@ theorem pure_imp [BI PROP] {φ1 φ2 : Prop} : ⌜φ1 → φ2⌝ ⊣⊢@{PROP} (�
   · exact (imp_mp .rfl (pure_intro h)).trans (pure_mono fun h _ => h)
   · exact pure_intro h.elim
 
-theorem pure_forall [BI PROP] {φ : α → Prop} :  ⌜∀ x, φ x⌝ ⊣⊢@{PROP} (∀ x, ⌜φ x⌝) := by
+theorem pure_forall [BI PROP] [Quantifiers PROP] {φ : α → Prop} :  ⌜∀ x, φ x⌝ ⊣⊢@{PROP} (∀ x, ⌜φ x⌝) := by
   refine ⟨forall_intro fun _ => pure_mono (· _), ?_⟩
   by_cases h : ∃ x, ¬φ x
   · let ⟨x, h⟩ := h
     exact (forall_elim x).trans (pure_mono h.elim)
   · exact pure_intro fun x => Classical.not_not.1 <| mt (⟨x, ·⟩) h
 
-theorem pure_exists [BI PROP] {φ : α → Prop} : (∃ x, ⌜φ x⌝ : PROP) ⊣⊢ ⌜∃ x, φ x⌝ :=
+theorem pure_exists [BI PROP] [Quantifiers PROP] {φ : α → Prop} : (∃ x, ⌜φ x⌝ : PROP) ⊣⊢ ⌜∃ x, φ x⌝ :=
   ⟨exists_elim fun a => pure_mono (⟨a, ·⟩),
    pure_elim' fun ⟨x, h⟩ => (pure_intro h).trans (exists_intro (Ψ := fun a => iprop(⌜φ a⌝)) x)⟩
 
-theorem pure_alt {PROP : Type _} [BI PROP] (φ : Prop) :
+theorem pure_alt {PROP : Type _} [BI PROP] [Quantifiers PROP] (φ : Prop) :
     (⌜φ⌝ : PROP) ⊣⊢ ∃ _ : φ, True :=
   (pure_congr ⟨fun h => ⟨h, trivial⟩, fun ⟨h, _⟩ => h⟩).trans pure_exists.symm
 
-theorem pure_wand_forall [BI PROP] {φ : Prop} {P : PROP} [Absorbing P] :
+theorem pure_wand_forall [BI PROP] [Quantifiers PROP] {φ : Prop} {P : PROP} [Absorbing P] :
     (⌜φ⌝ -∗ P) ⊣⊢ (∀ _ : φ, P) := by
   constructor
   · refine forall_intro fun hφ => ?_
@@ -771,10 +771,10 @@ theorem affinely_sep [BI PROP] [BIPositive PROP] {P Q : PROP} :
     _ ⊢ <affine> (P ∗ <affine> Q) := affinely_mono affinely_sep_right
     _ ⊢ <affine> P ∗ <affine> Q   := affinely_sep_l
 
-theorem affinely_forall [BI PROP] {Φ : α → PROP} : <affine> (∀ a, Φ a) ⊢ ∀ a, <affine> (Φ a) :=
+theorem affinely_forall [BI PROP] [Quantifiers PROP] {Φ : α → PROP} : <affine> (∀ a, Φ a) ⊢ ∀ a, <affine> (Φ a) :=
   forall_intro fun a => affinely_mono (forall_elim a)
 
-theorem affinely_exists [BI PROP] {Φ : α → PROP} : <affine> (∃ a, Φ a) ⊣⊢ ∃ a, <affine> (Φ a) :=
+theorem affinely_exists [BI PROP] [Quantifiers PROP] {Φ : α → PROP} : <affine> (∃ a, Φ a) ⊣⊢ ∃ a, <affine> (Φ a) :=
   and_exists_left
 
 theorem affinely_true [BI PROP] : <affine> True ⊣⊢ (emp : PROP) :=
@@ -810,11 +810,11 @@ instance and_affine_right [BI PROP] (P Q : PROP) [Affine Q] : Affine iprop(P ∧
 instance or_affine [BI PROP] (P Q : PROP) [Affine P] [Affine Q] : Affine iprop(P ∨ Q) where
   affine := or_elim affine affine
 
-instance forall_affine [Inhabited α] [BI PROP] (Φ : α → PROP) [∀ x, Affine (Φ x)] :
+instance forall_affine [Inhabited α] [BI PROP] [Quantifiers PROP] (Φ : α → PROP) [∀ x, Affine (Φ x)] :
     Affine iprop(∀ x, Φ x) where
   affine := (forall_elim default).trans affine
 
-instance exists_affine [BI PROP] (Φ : α → PROP) [∀ x, Affine (Φ x)] : Affine iprop(∃ x, Φ x) where
+instance exists_affine [BI PROP] [Quantifiers PROP] (Φ : α → PROP) [∀ x, Affine (Φ x)] : Affine iprop(∃ x, Φ x) where
   affine := exists_elim fun _ => affine
 
 instance sep_affine [BI PROP] (P Q : PROP) [Affine P] [Affine Q] : Affine iprop(P ∗ Q) where
@@ -826,7 +826,7 @@ instance affinely_affine [BI PROP] (P : PROP) : Affine iprop(<affine> P) where
 instance [Connectives PROP] : Inhabited PROP where
   default := emp
 
-theorem pure_imp_forall [BI PROP] {φ : Prop} {P : PROP} :
+theorem pure_imp_forall [BI PROP] [Quantifiers PROP] {φ : Prop} {P : PROP} :
     (⌜φ⌝ → P) ⊣⊢ (∀ _ : φ, P) :=
   ⟨forall_intro pure_imp_elim, imp_intro_swap <| pure_elim_left (forall_elim ·)⟩
 
@@ -858,10 +858,10 @@ theorem absorbingly_or [BI PROP] {P Q : PROP} : <absorb> (P ∨ Q) ⊣⊢ <absor
 theorem absorbingly_and [BI PROP] {P Q : PROP} : <absorb> (P ∧ Q) ⊢ <absorb> P ∧ <absorb> Q :=
   and_intro (absorbingly_mono and_elim_l) (absorbingly_mono and_elim_r)
 
-theorem absorbingly_forall [BI PROP] {Φ : α → PROP} : <absorb> (∀ a, Φ a) ⊢ ∀ a, <absorb> (Φ a) :=
+theorem absorbingly_forall [BI PROP] [Quantifiers PROP] {Φ : α → PROP} : <absorb> (∀ a, Φ a) ⊢ ∀ a, <absorb> (Φ a) :=
   forall_intro fun a => absorbingly_mono (forall_elim a)
 
-theorem absorbingly_exists [BI PROP] {Φ : α → PROP} :
+theorem absorbingly_exists [BI PROP] [Quantifiers PROP] {Φ : α → PROP} :
     <absorb> (∃ a, Φ a) ⊣⊢ ∃ a, <absorb> (Φ a) := by
   simp [absorbingly, sep_exists_left]
 
@@ -906,11 +906,11 @@ instance or_absorbing [BI PROP] (P Q : PROP) [Absorbing P] [Absorbing Q] :
     Absorbing iprop(P ∨ Q) where
   absorbing := absorbingly_or.1.trans (or_mono absorbing absorbing)
 
-instance forall_absorbing [BI PROP] (Φ : α → PROP) [∀ x, Absorbing (Φ x)] :
+instance forall_absorbing [BI PROP] [Quantifiers PROP] (Φ : α → PROP) [∀ x, Absorbing (Φ x)] :
     Absorbing iprop(∀ x, Φ x) where
   absorbing := absorbingly_forall.trans (forall_mono fun _ => absorbing)
 
-instance exists_absorbing [BI PROP] (Φ : α → PROP) [∀ x, Absorbing (Φ x)] :
+instance exists_absorbing [BI PROP] [Quantifiers PROP] (Φ : α → PROP) [∀ x, Absorbing (Φ x)] :
     Absorbing iprop(∃ x, Φ x) where
   absorbing := absorbingly_exists.1.trans (exists_mono fun _ => absorbing)
 
@@ -1070,19 +1070,19 @@ theorem absorbingly_persistently [BI PROP] [Persistence PROP] {P : PROP} : <abso
 instance persistently_absorbing [BI PROP] [Persistence PROP] (P : PROP) : Absorbing iprop(<pers> P) where
   absorbing := absorbingly_persistently.1
 
-theorem persistently_forall_mp [BI PROP] [Persistence PROP] {Ψ : α → PROP} : <pers> (∀ a, Ψ a) ⊢ ∀ a, <pers> (Ψ a) :=
+theorem persistently_forall_mp [BI PROP] [Quantifiers PROP] [Persistence PROP] {Ψ : α → PROP} : <pers> (∀ a, Ψ a) ⊢ ∀ a, <pers> (Ψ a) :=
   forall_intro fun x => persistently_mono (forall_elim x)
 
-theorem persistently_forall [BI PROP] [Persistence PROP] [h : BIPersistentlyForall PROP] {Ψ : α → PROP} :
+theorem persistently_forall [BI PROP] [Quantifiers PROP] [Persistence PROP] [h : BIPersistentlyForall PROP] {Ψ : α → PROP} :
     <pers> (∀ a, Ψ a) ⊣⊢ ∀ a, <pers> (Ψ a) := by
   refine ⟨persistently_forall_mp, (forall_intro fun _ => imp_intro <| pure_elim_right ?_).trans (h.1 _)⟩
   rintro ⟨_, rfl⟩; apply forall_elim
 
-theorem persistently_exists_mpr [BI PROP] [Persistence PROP]
+theorem persistently_exists_mpr [BI PROP] [Quantifiers PROP] [Persistence PROP]
     {Ψ : α → PROP} : (∃ a, <pers> (Ψ a)) ⊢ <pers> (∃ a, Ψ a) :=
   exists_elim fun a => persistently_mono (exists_intro a)
 
-theorem persistently_exists [BI PROP] [Persistence PROP] [inst : BIPersistentlyExist PROP]
+theorem persistently_exists [BI PROP] [Quantifiers PROP] [Persistence PROP] [inst : BIPersistentlyExist PROP]
     {Ψ : α → PROP} : <pers> (∃ a, Ψ a) ⊣⊢ ∃ a, <pers> (Ψ a) := by
   refine ⟨(inst.persistently_sExists_1 _).trans ?_, persistently_exists_mpr⟩
   refine exists_elim fun _ => pure_elim_left fun ⟨_, eq⟩ => eq ▸ sExists_intro ⟨_, rfl⟩
@@ -1097,7 +1097,7 @@ theorem persistently_ite {p : Bool} [BI PROP] [Persistence PROP] {P Q : PROP} :
 theorem persistently_or_mpr [BI PROP] [Persistence PROP] {P Q : PROP} : <pers> P ∨ <pers> Q ⊢ <pers> (P ∨ Q) :=
   or_elim (persistently_mono or_intro_l) (persistently_mono or_intro_r)
 
-theorem persistently_or [BI PROP] [Persistence PROP] [BIPersistentlyExist PROP] {P Q : PROP} :
+theorem persistently_or [BI PROP] [Quantifiers PROP] [Persistence PROP] [BIPersistentlyExist PROP] {P Q : PROP} :
     <pers> (P ∨ Q) ⊣⊢ <pers> P ∨ <pers> Q := calc
   _ ⊣⊢ <pers> ∃ b, if b = true then P else Q := persistently_congr or_exists_ite
   _ ⊣⊢ ∃ a, <pers> if a = true then P else Q := persistently_exists
@@ -1253,7 +1253,7 @@ theorem persistently_imp_wand [BI PROP] [Persistence PROP] [BIAffine PROP] {P Q 
 theorem imp_wand_persistently [BI PROP] [Persistence PROP] [BIAffine PROP] {P Q : PROP} :
     (<pers> P → Q) ⊣⊢ (<pers> P -∗ Q) := ⟨imp_wand_1, imp_wand_persistently_mpr⟩
 
-theorem wand_iff_exists_persistently [BI PROP] [Persistence PROP] [BIAffine PROP] {P Q : PROP} :
+theorem wand_iff_exists_persistently [BI PROP] [Quantifiers PROP] [Persistence PROP] [BIAffine PROP] {P Q : PROP} :
     (P -∗ Q) ⊣⊢ ∃ R, R ∗ <pers> (P ∗ R → Q) := by
   constructor
   · refine (sep_true.2.trans ?_).trans (exists_intro iprop(P -∗ Q))
@@ -1295,21 +1295,21 @@ instance or_persistent [BI PROP] [Persistence PROP] (P Q : PROP) [Persistent P] 
     Persistent iprop(P ∨ Q) where
   persistent := (or_mono persistent persistent).trans persistently_or_mpr
 
-theorem sForall_persistent [BI PROP] [Persistence PROP] [h : BIPersistentlyForall PROP] (Ψ : PROP → Prop)
+theorem sForall_persistent [BI PROP] [Quantifiers PROP] [Persistence PROP] [h : BIPersistentlyForall PROP] (Ψ : PROP → Prop)
     (H : ∀ p, Ψ p → Persistent p) : Persistent iprop(meet Ψ) where
   persistent := by
     refine (forall_intro fun _ => imp_intro ?_).trans (h.1 _)
     exact pure_elim_right fun h => (sForall_elim h).trans (H _ h).1
 
-instance forall_persistent [BI PROP] [Persistence PROP] [BIPersistentlyForall PROP] (Ψ : α → PROP)
+instance forall_persistent [BI PROP] [Quantifiers PROP] [Persistence PROP] [BIPersistentlyForall PROP] (Ψ : α → PROP)
     [h : ∀ x, Persistent (Ψ x)] : Persistent iprop(∀ x, Ψ x) :=
   sForall_persistent _ fun _ ⟨_, eq⟩ => eq ▸ h _
 
-theorem sExists_persistent [BI PROP] [Persistence PROP] (Ψ : PROP → Prop)
+theorem sExists_persistent [BI PROP] [Quantifiers PROP] [Persistence PROP] (Ψ : PROP → Prop)
     (H : ∀ p, Ψ p → Persistent p) : Persistent iprop(join Ψ) where
   persistent := sExists_elim fun _ hp => (H _ hp).1.trans (persistently_mono <| sExists_intro hp)
 
-instance exists_persistent [BI PROP] [Persistence PROP] (Ψ : α → PROP) [h : ∀ x, Persistent (Ψ x)] :
+instance exists_persistent [BI PROP] [Quantifiers PROP] [Persistence PROP] (Ψ : α → PROP) [h : ∀ x, Persistent (Ψ x)] :
     Persistent iprop(∃ x, Ψ x) := sExists_persistent _ fun _ ⟨_, eq⟩ => eq ▸ h _
 
 instance sep_persistent [BI PROP] [Persistence PROP] (P Q : PROP) [Persistent P] [Persistent Q] :
@@ -1358,20 +1358,20 @@ theorem intuitionistically_true [BI PROP] [Persistence PROP] : □ True ⊣⊢ (
 theorem intuitionistically_and [BI PROP] [Persistence PROP] {P Q : PROP} : □ (P ∧ Q) ⊣⊢ □ P ∧ □ Q :=
   (affinely_congr persistently_and).trans affinely_and
 
-theorem intuitionistically_forall [BI PROP] [Persistence PROP] {Φ : α → PROP} : □ (∀ x, Φ x) ⊢ ∀ x, □ Φ x :=
+theorem intuitionistically_forall [BI PROP] [Quantifiers PROP] [Persistence PROP] {Φ : α → PROP} : □ (∀ x, Φ x) ⊢ ∀ x, □ Φ x :=
   (affinely_mono persistently_forall_mp).trans affinely_forall
 
 theorem intuitionistically_or_mpr [BI PROP] [Persistence PROP] {P Q : PROP} : □ P ∨ □ Q ⊢ □ (P ∨ Q) :=
   affinely_or.2.trans (affinely_mono persistently_or_mpr)
 
-theorem intuitionistically_or [BI PROP] [Persistence PROP] [BIPersistentlyExist PROP]
+theorem intuitionistically_or [BI PROP] [Quantifiers PROP] [Persistence PROP] [BIPersistentlyExist PROP]
     {P Q : PROP} : □ (P ∨ Q) ⊣⊢ □ P ∨ □ Q :=
   (affinely_congr persistently_or).trans affinely_or
 
-theorem intuitionistically_exists_mpr [BI PROP] [Persistence PROP] {Φ : α → PROP} : (∃ x, □ Φ x) ⊢ □ (∃ x, Φ x) :=
+theorem intuitionistically_exists_mpr [BI PROP] [Quantifiers PROP] [Persistence PROP] {Φ : α → PROP} : (∃ x, □ Φ x) ⊢ □ (∃ x, Φ x) :=
   affinely_exists.2.trans (affinely_mono persistently_exists_mpr)
 
-theorem intuitionistically_exists [BI PROP] [Persistence PROP] [BIPersistentlyExist PROP]
+theorem intuitionistically_exists [BI PROP] [Quantifiers PROP] [Persistence PROP] [BIPersistentlyExist PROP]
     {Φ : α → PROP} : □ (∃ x, Φ x) ⊣⊢ ∃ x, □ Φ x :=
   (affinely_congr persistently_exists).trans affinely_exists
 
@@ -1462,7 +1462,7 @@ theorem affinely_self_sep_intuitionistically [BI PROP] [Persistence PROP] {P : P
 theorem intuitionistically_imp_wand [BI PROP] [Persistence PROP] {P Q : PROP} : □ (P -∗ Q) ⊢ □ (P → Q) :=
   affinely_mono persistently_imp_wand_mpr
 
-theorem imp_iff_exists_persistently [BI PROP] [Persistence PROP] {P Q : PROP} :
+theorem imp_iff_exists_persistently [BI PROP] [Quantifiers PROP] [Persistence PROP] {P Q : PROP} :
     (P → Q) ⊣⊢ ∃ R, R ∧ <pers> (P ∧ R -∗ Q) := by
   constructor
   · refine (and_true.2.trans ?_).trans (exists_intro iprop(P → Q))
@@ -1480,23 +1480,23 @@ theorem intuitionistically_into_persistently [BI PROP] [Persistence PROP] {P : P
 
 /-! # Conditional affinely modality -/
 
-@[simp] theorem affinelyIf_false [BI PROP] [Persistence PROP] (P : PROP) : iprop(<affine>?false P) = P := rfl
-@[simp] theorem affinelyIf_true [BI PROP] [Persistence PROP] (P : PROP) :
+@[simp] theorem affinelyIf_false [BI PROP] (P : PROP) : iprop(<affine>?false P) = P := rfl
+@[simp] theorem affinelyIf_true [BI PROP] (P : PROP) :
     iprop(<affine>?true P) = iprop(<affine> P) := rfl
 
 @[rw_mono_rule]
-theorem affinelyIf_mono {p : Bool} [BI PROP] [Persistence PROP] {P Q : PROP}
+theorem affinelyIf_mono {p : Bool} [BI PROP] {P Q : PROP}
     (h : P ⊢ Q) : <affine>?p P ⊢ <affine>?p Q :=
   match p with
   | true => affinely_mono h
   | false => h
 
 @[rw_mono_rule]
-theorem affinelyIf_congr {p : Bool} [BI PROP] [Persistence PROP] {P Q : PROP} (h : P ⊣⊢ Q) :
+theorem affinelyIf_congr {p : Bool} [BI PROP] {P Q : PROP} (h : P ⊣⊢ Q) :
     <affine>?p P ⊣⊢ <affine>?p Q :=
   ⟨affinelyIf_mono h.1, affinelyIf_mono h.2⟩
 
-instance affinelyIf_affine (p : Bool) [BI PROP] [Persistence PROP] (P : PROP) [Affine P] :
+instance affinelyIf_affine (p : Bool) [BI PROP] (P : PROP) [Affine P] :
     Affine iprop(<affine>?p P) := by
   cases p <;> simp [affinelyIf] <;> infer_instance
 
@@ -1504,110 +1504,110 @@ instance affinelyIf_persistent (p : Bool) [BI PROP] [Persistence PROP] (P : PROP
     Persistent iprop(<affine>?p P) := by
   cases p <;> simp [affinelyIf] <;> infer_instance
 
-theorem affinelyIf_flag_mono {p q : Bool} [BI PROP] [Persistence PROP] {P : PROP} (h : q → p) :
+theorem affinelyIf_flag_mono {p q : Bool} [BI PROP] {P : PROP} (h : q → p) :
     <affine>?p P ⊢ <affine>?q P :=
   match p, q with
   | true, true | false, false => .rfl
   | true, false => affinely_elim
   | false, true => nomatch h rfl
 
-theorem affinelyIf_elim {p : Bool} [BI PROP] [Persistence PROP] {P : PROP} : <affine>?p P ⊢ P :=
+theorem affinelyIf_elim {p : Bool} [BI PROP] {P : PROP} : <affine>?p P ⊢ P :=
   match p with
   | false => .rfl
   | true => affinely_elim
 
-theorem affinely_affinelyIf {p : Bool} [BI PROP] [Persistence PROP] {P : PROP} : <affine> P ⊢ <affine>?p P :=
+theorem affinely_affinelyIf {p : Bool} [BI PROP] {P : PROP} : <affine> P ⊢ <affine>?p P :=
   match p with
   | true => .rfl
   | false => affinely_elim
 
-theorem affinelyIf_intro_affinelyIf {p : Bool} [BI PROP] [Persistence PROP] {P Q : PROP} :
+theorem affinelyIf_intro_affinelyIf {p : Bool} [BI PROP] {P Q : PROP} :
     (P ⊢ <affine>?p Q) → <affine>?p P ⊢ <affine>?p Q :=
   match p with
   | true => affinely_intro_affinely
   | false => id
 
-theorem affinelyIf_emp {p : Bool} [BI PROP] [Persistence PROP] : (<affine>?p emp : PROP) ⊣⊢ emp :=
+theorem affinelyIf_emp {p : Bool} [BI PROP] : (<affine>?p emp : PROP) ⊣⊢ emp :=
   match p with
   | false => .rfl
   | true => affinely_emp
 
-theorem affinelyIf_and {p : Bool} [BI PROP] [Persistence PROP] {P Q : PROP} :
+theorem affinelyIf_and {p : Bool} [BI PROP] {P Q : PROP} :
     <affine>?p (P ∧ Q) ⊣⊢ <affine>?p P ∧ <affine>?p Q :=
   match p with
   | false => .rfl
   | true => affinely_and
 
-theorem affinelyIf_or {p : Bool} [BI PROP] [Persistence PROP] {P Q : PROP} :
+theorem affinelyIf_or {p : Bool} [BI PROP] {P Q : PROP} :
     <affine>?p (P ∨ Q) ⊣⊢ <affine>?p P ∨ <affine>?p Q :=
   match p with
   | false => .rfl
   | true => affinely_or
 
-theorem affinelyIf_exists {p : Bool} [BI PROP] [Persistence PROP] {Ψ : α → PROP} :
+theorem affinelyIf_exists {p : Bool} [BI PROP] [Quantifiers PROP] {Ψ : α → PROP} :
     <affine>?p (∃ a, Ψ a) ⊣⊢ ∃ a, <affine>?p (Ψ a) :=
   match p with
   | false => .rfl
   | true => affinely_exists
 
-theorem affinelyIf_forall {p : Bool} [BI PROP] [Persistence PROP] {Ψ : α → PROP} :
+theorem affinelyIf_forall {p : Bool} [BI PROP] [Quantifiers PROP] {Ψ : α → PROP} :
     <affine>?p (∀ a, Ψ a) ⊢ ∀ a, <affine>?p (Ψ a) :=
   match p with
   | false => .rfl
   | true => affinely_forall
 
-theorem affinelyIf_sep_mpr {p : Bool} [BI PROP] [Persistence PROP] {P Q : PROP} :
+theorem affinelyIf_sep_mpr {p : Bool} [BI PROP] {P Q : PROP} :
     <affine>?p P ∗ <affine>?p Q ⊢ <affine>?p (P ∗ Q) :=
   match p with
   | false => .rfl
   | true => affinely_sep_mpr
 
-theorem affinelyIf_sep {p : Bool} [BI PROP] [Persistence PROP] [BIPositive PROP] {P Q : PROP} :
+theorem affinelyIf_sep {p : Bool} [BI PROP] [BIPositive PROP] {P Q : PROP} :
     <affine>?p (P ∗ Q) ⊣⊢ <affine>?p P ∗ <affine>?p Q :=
   match p with
   | false => .rfl
   | true => affinely_sep
 
-theorem affinelyIf_idem {p : Bool} [BI PROP] [Persistence PROP] [BIPositive PROP] {P : PROP} :
+theorem affinelyIf_idem {p : Bool} [BI PROP] [BIPositive PROP] {P : PROP} :
     <affine>?p <affine>?p P ⊣⊢ <affine>?p P :=
   match p with
   | false => .rfl
   | true => affinely_idem
 
-theorem affinely_if_idem [BI PROP] [Persistence PROP] {p : Bool} {P : PROP} : <affine>?p <affine>?p P ⊣⊢ <affine>?p P :=
+theorem affinely_if_idem [BI PROP] {p : Bool} {P : PROP} : <affine>?p <affine>?p P ⊣⊢ <affine>?p P :=
   match p with | true => affinely_idem | false => .rfl
 
-theorem affinelyIf_and_left {p : Bool} [BI PROP] [Persistence PROP] {P Q : PROP} :
+theorem affinelyIf_and_left {p : Bool} [BI PROP] {P Q : PROP} :
     <affine>?p P ∧ Q ⊣⊢ <affine>?p (P ∧ Q) :=
   match p with
   | false => .rfl
   | true => affinely_and_left
 
-theorem affinelyIf_and_right {p : Bool} [BI PROP] [Persistence PROP] {P Q : PROP} :
+theorem affinelyIf_and_right {p : Bool} [BI PROP] {P Q : PROP} :
     P ∧ <affine>?p Q ⊣⊢ <affine>?p (P ∧ Q) :=
   match p with
   | false => .rfl
   | true => affinely_and_right
 
-theorem affinelyIf_and_left_right {p : Bool} [BI PROP] [Persistence PROP] {P Q : PROP} :
+theorem affinelyIf_and_left_right {p : Bool} [BI PROP] {P Q : PROP} :
     <affine>?p P ∧ Q ⊣⊢ P ∧ <affine>?p Q :=
   affinelyIf_and_left.trans affinelyIf_and_right.symm
 
 /-! # Conditional absorbingly modality -/
 
-@[simp] theorem absorbinglyIf_false [BI PROP] [Persistence PROP] (P : PROP) : iprop(<absorb>?false P) = P := rfl
-@[simp] theorem absorbinglyIf_true [BI PROP] [Persistence PROP] (P : PROP) :
+@[simp] theorem absorbinglyIf_false [BI PROP] (P : PROP) : iprop(<absorb>?false P) = P := rfl
+@[simp] theorem absorbinglyIf_true [BI PROP] (P : PROP) :
     iprop(<absorb>?true P) = iprop(<absorb> P) := rfl
 
 @[rw_mono_rule]
-theorem absorbinglyIf_mono {p : Bool} [BI PROP] [Persistence PROP] {P Q : PROP} (h : P ⊢ Q) :
+theorem absorbinglyIf_mono {p : Bool} [BI PROP] {P Q : PROP} (h : P ⊢ Q) :
     <absorb>?p P ⊢ <absorb>?p Q :=
   match p with
   | false => h
   | true => absorbingly_mono h
 
 @[rw_mono_rule]
-theorem absorbinglyIf_congr {p : Bool} [BI PROP] [Persistence PROP] {P Q : PROP} (h : P ⊣⊢ Q) :
+theorem absorbinglyIf_congr {p : Bool} [BI PROP] {P Q : PROP} (h : P ⊣⊢ Q) :
     <absorb>?p P ⊣⊢ <absorb>?p Q :=
   ⟨absorbinglyIf_mono h.1, absorbinglyIf_mono h.2⟩
 
@@ -1615,99 +1615,99 @@ instance absorbinglyIf_persistent (p : Bool) [BI PROP] [Persistence PROP] (P : P
     Persistent iprop(<absorb>?p P) := by
   cases p <;> simp [absorbinglyIf] <;> infer_instance
 
-theorem absorbingly_of_absorbinglyIf {p : Bool} [BI PROP] [Persistence PROP] {P : PROP} : <absorb>?p P ⊢ <absorb> P :=
+theorem absorbingly_of_absorbinglyIf {p : Bool} [BI PROP] {P : PROP} : <absorb>?p P ⊢ <absorb> P :=
   match p with
   | false => absorbingly_intro
   | true => .rfl
 
-theorem absorbinglyIf_intro {p : Bool} [BI PROP] [Persistence PROP] {P : PROP} : P ⊢ <absorb>?p P :=
+theorem absorbinglyIf_intro {p : Bool} [BI PROP] {P : PROP} : P ⊢ <absorb>?p P :=
   match p with
   | false => .rfl
   | true => absorbingly_intro
 
-theorem absorbinglyIf_flag_mono {p q : Bool} [BI PROP] [Persistence PROP] {P : PROP} (h : p → q) :
+theorem absorbinglyIf_flag_mono {p q : Bool} [BI PROP] {P : PROP} (h : p → q) :
     <absorb>?p P ⊢ <absorb>?q P :=
   match p, q with
   | true, true | false, false => .rfl
   | false, true => absorbingly_intro
   | true, false => nomatch h rfl
 
-theorem absorbinglyIf_idem {p : Bool} [BI PROP] [Persistence PROP] {P : PROP} :
+theorem absorbinglyIf_idem {p : Bool} [BI PROP] {P : PROP} :
     <absorb>?p <absorb>?p P ⊣⊢ <absorb>?p P :=
   match p with
   | false => .rfl
   | true => absorbingly_idem
 
-theorem absorbingly_if_absorbingly [BI PROP] [Persistence PROP] {p : Bool} {P : PROP} : <absorb>?p <absorb> P ⊣⊢ <absorb> P :=
+theorem absorbingly_if_absorbingly [BI PROP] {p : Bool} {P : PROP} : <absorb>?p <absorb> P ⊣⊢ <absorb> P :=
   match p with | true => absorbingly_idem | false => .rfl
 
-theorem absorbingly_if_idem [BI PROP] [Persistence PROP] {p : Bool} {P : PROP} : <absorb>?p <absorb>?p P ⊣⊢ <absorb>?p P :=
+theorem absorbingly_if_idem [BI PROP] {p : Bool} {P : PROP} : <absorb>?p <absorb>?p P ⊣⊢ <absorb>?p P :=
   match p with | true => absorbingly_idem | false => .rfl
 
-theorem absorbinglyIf_pure {p : Bool} [BI PROP] [Persistence PROP] {φ : Prop} : (<absorb>?p ⌜φ⌝ : PROP) ⊣⊢ ⌜φ⌝ :=
+theorem absorbinglyIf_pure {p : Bool} [BI PROP] {φ : Prop} : (<absorb>?p ⌜φ⌝ : PROP) ⊣⊢ ⌜φ⌝ :=
   match p with
   | false => .rfl
   | true => absorbingly_pure
 
-theorem absorbinglyIf_or {p : Bool} [BI PROP] [Persistence PROP] {P Q : PROP} :
+theorem absorbinglyIf_or {p : Bool} [BI PROP] {P Q : PROP} :
     <absorb>?p (P ∨ Q) ⊣⊢ <absorb>?p P ∨ <absorb>?p Q :=
   match p with
   | false => .rfl
   | true => absorbingly_or
 
-theorem absorbinglyIf_and {p : Bool} [BI PROP] [Persistence PROP] {P Q : PROP} :
+theorem absorbinglyIf_and {p : Bool} [BI PROP] {P Q : PROP} :
     <absorb>?p (P ∧ Q) ⊢ <absorb>?p P ∧ <absorb>?p Q :=
   match p with
   | false => .rfl
   | true => absorbingly_and
 
-theorem absorbinglyIf_forall {p : Bool} [BI PROP] [Persistence PROP] {Φ : α → PROP} :
+theorem absorbinglyIf_forall {p : Bool} [BI PROP] [Quantifiers PROP] {Φ : α → PROP} :
     <absorb>?p (∀ a, Φ a) ⊢ ∀ a, <absorb>?p (Φ a) :=
   match p with
   | false => .rfl
   | true => absorbingly_forall
 
-theorem absorbinglyIf_exists {p : Bool} [BI PROP] [Persistence PROP] {Φ : α → PROP} :
+theorem absorbinglyIf_exists {p : Bool} [BI PROP] [Quantifiers PROP] {Φ : α → PROP} :
     <absorb>?p (∃ a, Φ a) ⊣⊢ ∃ a, <absorb>?p (Φ a) :=
   match p with
   | false => .rfl
   | true => absorbingly_exists
 
-theorem absorbinglyIf_sep {p : Bool} [BI PROP] [Persistence PROP] {P Q : PROP} :
+theorem absorbinglyIf_sep {p : Bool} [BI PROP] {P Q : PROP} :
     <absorb>?p (P ∗ Q) ⊣⊢ <absorb>?p P ∗ <absorb>?p Q :=
   match p with
   | false => .rfl
   | true => absorbingly_sep
 
-theorem absorbinglyIf_wand {p : Bool} [BI PROP] [Persistence PROP] {P Q : PROP} :
+theorem absorbinglyIf_wand {p : Bool} [BI PROP] {P Q : PROP} :
     <absorb>?p (P -∗ Q) ⊢ (<absorb>?p P -∗ <absorb>?p Q) :=
   match p with
   | false => .rfl
   | true => absorbingly_wand
 
-theorem absorbinglyIf_sep_left {p : Bool} [BI PROP] [Persistence PROP] {P Q : PROP} :
+theorem absorbinglyIf_sep_left {p : Bool} [BI PROP] {P Q : PROP} :
     <absorb>?p P ∗ Q ⊣⊢ <absorb>?p (P ∗ Q) :=
   match p with
   | false => .rfl
   | true => absorbingly_sep_left
 
-theorem absorbinglyIf_sep_right {p : Bool} [BI PROP] [Persistence PROP] {P Q : PROP} :
+theorem absorbinglyIf_sep_right {p : Bool} [BI PROP] {P Q : PROP} :
     P ∗ <absorb>?p Q ⊣⊢ <absorb>?p (P ∗ Q) :=
   match p with
   | false => .rfl
   | true => absorbingly_sep_right
 
-theorem absorbinglyIf_sep_left_right {p : Bool} [BI PROP] [Persistence PROP] {P Q : PROP} :
+theorem absorbinglyIf_sep_left_right {p : Bool} [BI PROP] {P Q : PROP} :
     <absorb>?p P ∗ Q ⊣⊢ P ∗ <absorb>?p Q :=
   absorbinglyIf_sep_left.trans absorbinglyIf_sep_right.symm
 
-theorem affinelyIf_absorbinglyIf {p : Bool} [BI PROP] [Persistence PROP] [BIPositive PROP] {P : PROP} :
+theorem affinelyIf_absorbinglyIf {p : Bool} [BI PROP] [BIPositive PROP] {P : PROP} :
     <affine>?p <absorb>?p P ⊣⊢ <affine>?p P :=
   match p with
   | false => .rfl
   | true => affinely_absorbingly
 
-theorem affinely_if_absorbingly_if_elim [BI PROP] [Persistence PROP] {p : Bool} {P : PROP} [BIPositive PROP] :
+theorem affinely_if_absorbingly_if_elim [BI PROP] {p : Bool} {P : PROP} [BIPositive PROP] :
     <affine>?p <absorb>?p P ⊣⊢ <affine>?p P :=
   match p with | true => affinely_absorbingly_elim | false => .rfl
 
@@ -1750,25 +1750,25 @@ theorem persistentlyIf_or_mpr {p : Bool} [BI PROP] [Persistence PROP] {P Q : PRO
   | false => .rfl
   | true => persistently_or_mpr
 
-theorem persistentlyIf_or {p : Bool} [BI PROP] [Persistence PROP] [BIPersistentlyExist PROP]
+theorem persistentlyIf_or {p : Bool} [BI PROP] [Quantifiers PROP] [Persistence PROP] [BIPersistentlyExist PROP]
     {P Q : PROP} : <pers>?p (P ∨ Q) ⊣⊢ <pers>?p P ∨ <pers>?p Q :=
   match p with
   | false => .rfl
   | true => persistently_or
 
-theorem persistentlyIf_forall {p : Bool} [BI PROP] [Persistence PROP] {Φ : α → PROP} :
+theorem persistentlyIf_forall {p : Bool} [BI PROP] [Quantifiers PROP] [Persistence PROP] {Φ : α → PROP} :
     <pers>?p (∀ a, Φ a) ⊢ ∀ a, <pers>?p (Φ a) :=
   match p with
   | false => .rfl
   | true => persistently_forall_mp
 
-theorem persistentlyIf_exists_mpr {p : Bool} [BI PROP] [Persistence PROP] {Φ : α → PROP} :
+theorem persistentlyIf_exists_mpr {p : Bool} [BI PROP] [Quantifiers PROP] [Persistence PROP] {Φ : α → PROP} :
     (∃ a, <pers>?p (Φ a)) ⊢ <pers>?p (∃ a, Φ a) :=
   match p with
   | false => .rfl
   | true => persistently_exists_mpr
 
-theorem persistentlyIf_exists {p : Bool} [BI PROP] [Persistence PROP] [BIPersistentlyExist PROP]
+theorem persistentlyIf_exists {p : Bool} [BI PROP] [Quantifiers PROP] [Persistence PROP] [BIPersistentlyExist PROP]
     {Φ : α → PROP} : <pers>?p (∃ a, Φ a) ⊣⊢ ∃ a, <pers>?p (Φ a) :=
   match p with
   | false => .rfl
@@ -1873,19 +1873,19 @@ theorem intuitionisticallyIf_or_mpr (p : Bool) [BI PROP] [Persistence PROP] {P Q
   | false => .rfl
   | true => intuitionistically_or_mpr
 
-theorem intuitionisticallyIf_or (p : Bool) [BI PROP] [Persistence PROP] [BIPersistentlyExist PROP]
+theorem intuitionisticallyIf_or (p : Bool) [BI PROP] [Quantifiers PROP] [Persistence PROP] [BIPersistentlyExist PROP]
     {P Q : PROP} : □?p (P ∨ Q) ⊣⊢ □?p P ∨ □?p Q :=
   match p with
   | false => .rfl
   | true => intuitionistically_or
 
-theorem intuitionisticallyIf_exists_mpr {p : Bool} [BI PROP] [Persistence PROP] {Ψ : α → PROP} :
+theorem intuitionisticallyIf_exists_mpr {p : Bool} [BI PROP] [Quantifiers PROP] [Persistence PROP] {Ψ : α → PROP} :
     (∃ a, □?p Ψ a) ⊢ □?p ∃ a, Ψ a :=
   match p with
   | false => .rfl
   | true => intuitionistically_exists_mpr
 
-theorem intuitionisticallyIf_exists {p : Bool} [BI PROP] [Persistence PROP] [BIPersistentlyExist PROP]
+theorem intuitionisticallyIf_exists {p : Bool} [BI PROP] [Quantifiers PROP] [Persistence PROP] [BIPersistentlyExist PROP]
     {Ψ : α → PROP} : (□?p ∃ a, Ψ a) ⊣⊢ ∃ a, □?p Ψ a :=
   match p with
   | false => .rfl
@@ -2059,14 +2059,14 @@ instance imp_absorbing [BI PROP] [Persistence PROP] (P Q : PROP) [Persistent P] 
       _ ⊢ <absorb> Q                      := absorbingly_mono <| persistent_and_affinely_sep_left.mpr.trans imp_elim_right
       _ ⊢ Q                               := absorbing
 
-theorem bigOp_sep_nil [BI PROP] [Persistence PROP] : iprop([∗] []) ⊣⊢ (emp : PROP) := .rfl
+theorem bigOp_sep_nil [BI PROP] : iprop([∗] []) ⊣⊢ (emp : PROP) := .rfl
 
-theorem bigOp_and_nil [BI PROP] [Persistence PROP] : iprop([∧] []) ⊣⊢ (True : PROP) := .rfl
+theorem bigOp_and_nil [BI PROP] : iprop([∧] []) ⊣⊢ (True : PROP) := .rfl
 
-theorem bigOp_sep_cons [BI PROP] [Persistence PROP] {P : PROP} {Ps : List PROP} :
+theorem bigOp_sep_cons [BI PROP] {P : PROP} {Ps : List PROP} :
     [∗] (P :: Ps) ⊣⊢ P ∗ [∗] Ps := bigOp_cons
 
-theorem bigOp_and_cons [BI PROP] [Persistence PROP] {P : PROP} {Ps : List PROP} :
+theorem bigOp_and_cons [BI PROP] {P : PROP} {Ps : List PROP} :
     [∧] (P :: Ps) ⊣⊢ P ∧ [∧] Ps := bigOp_cons
 
 theorem persistent_absorbingly_affinely [BI PROP] [Persistence PROP] {P : PROP}
@@ -2091,22 +2091,22 @@ instance from_option_persistent [BI PROP] [Persistence PROP] {P : PROP} {Ψ : α
   | none => assumption
   | some x => apply inst
 
-theorem iter_modal_intro [BI PROP] [Persistence PROP] (M : PROP → PROP) (n : Nat) {P : PROP} (H : ∀ {Q}, Q ⊢ M Q) :
+theorem iter_modal_intro [BI PROP] (M : PROP → PROP) (n : Nat) {P : PROP} (H : ∀ {Q}, Q ⊢ M Q) :
     P ⊢ n.repeat (fun x => M x) P := by
   induction n with
   | zero => simp [Nat.repeat]
   | succ _ IH => simpa only [Nat.repeat] using IH.trans H
 
-theorem iter_modal_mono [BI PROP] [Persistence PROP] (M : PROP → PROP) (n : Nat) {P Q : PROP}
+theorem iter_modal_mono [BI PROP] (M : PROP → PROP) (n : Nat) {P Q : PROP}
     (H : ∀ {P Q}, (P -∗ Q) ⊢ M P -∗ M Q) :
     (P -∗ Q) ⊢ n.repeat (fun x => M x) P -∗ n.repeat (fun x => M x) Q := by
   induction n with
   | zero => simp [Nat.repeat]
   | succ _ IH => simpa only [Nat.repeat] using IH.trans H
 
-theorem bi_emp_valid_mono [BI PROP] [Persistence PROP] {P Q : PROP} (h : P ⊢ Q) : (⊢ P) → ⊢ Q := (·.trans h)
+theorem bi_emp_valid_mono [BI PROP] {P Q : PROP} (h : P ⊢ Q) : (⊢ P) → ⊢ Q := (·.trans h)
 
-theorem bi_emp_valid_flip_mono [BI PROP] [Persistence PROP] {P Q : PROP} (h : P ⊣⊢ Q) : (⊢ P) ↔ ⊢ Q :=
+theorem bi_emp_valid_flip_mono [BI PROP] {P Q : PROP} (h : P ⊣⊢ Q) : (⊢ P) ↔ ⊢ Q :=
   ⟨(·.trans h.1), (·.trans h.2)⟩
 
 end BI

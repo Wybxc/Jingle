@@ -128,28 +128,30 @@ class IntoWand {PROP} [MoBI PROP] (p q : Bool) (R : PROP) (m : WandMode)
   into_wand : □?p R ⊢ □?q P -∗ Q
 export IntoWand (into_wand)
 
+/- Use the introduction or elimination rule directly. A pure premise
+can be introduced by a binder even in a BI without arbitrary bounds. -/
 @[ipm_class]
 class FromForall {PROP} [BI PROP] (P : PROP)
     {α : outParam (Sort _)} (Ψ : outParam <| α → PROP) where
-  from_forall : (∀ x, Ψ x) ⊢ P
+  from_forall {R : PROP} : (∀ x, R ⊢ Ψ x) → R ⊢ P
 export FromForall (from_forall)
 
 @[ipm_class]
 class IntoForall {PROP} [BI PROP] (P : PROP)
     {α : outParam (Sort _)} (Φ : outParam <| α → PROP) where
-  into_forall : P ⊢ ∀ x, Φ x
+  into_forall (x : α) : P ⊢ Φ x
 export IntoForall (into_forall)
 
 @[ipm_class]
 class FromExists {PROP} [BI PROP] (P : PROP)
     {α : outParam (Sort _)} (Φ : outParam <| α → PROP) where
-  from_exists : (∃ x, Φ x) ⊢ P
+  from_exists (x : α) : Φ x ⊢ P
 export FromExists (from_exists)
 
 @[ipm_class]
 class IntoExists {PROP} [BI PROP] (P : PROP)
     {α : outParam (Sort _)} (Φ : outParam <| α → PROP) where
-  into_exists : P ⊢ ∃ x, Φ x
+  into_exists {R : PROP} : (∀ x, Φ x ⊢ R) → P ⊢ R
 export IntoExists (into_exists)
 
 @[ipm_class]
@@ -284,17 +286,17 @@ export CombineSepGives (combine_sep_gives)
 @[ipm_class]
 class IntoInv [BI PROP] (P : PROP) (N : Namespace)
 
-def accessor [BI PROP] {X : Type} (M1 M2 : PROP → PROP) (α β : X → PROP)
+def accessor [BI PROP] [Quantifiers PROP] {X : Type} (M1 M2 : PROP → PROP) (α β : X → PROP)
     (mγ : X → Option PROP) : PROP :=
   M1 iprop(∃ x, α x ∗ (β x -∗ M2 (mγ x |>.getD emp)))
 
 @[ipm_class]
-class ElimAcc [BI PROP] {X : Type} (φ : outParam Prop) (M1 M2 : PROP → PROP)
+class ElimAcc [BI PROP] [Quantifiers PROP] {X : Type} (φ : outParam Prop) (M1 M2 : PROP → PROP)
     (α β : X → PROP) (mγ : X → Option PROP) (Q : PROP) (Q' : outParam <| X → PROP) where
   elim_acc : φ → ((∀ x, α x -∗ Q' x) -∗ accessor M1 M2 α β mγ -∗ Q)
 
 @[ipm_class]
-class IntoAcc [BI PROP] {X : outParam Type} (Pacc : PROP)
+class IntoAcc [BI PROP] [Quantifiers PROP] {X : outParam Type} (Pacc : PROP)
     (φ : outParam Prop) (Pin : outParam PROP)
     (M1 M2 : outParam <| PROP → PROP) (α β : outParam <| X → PROP)
     (mγ : outParam <| X → Option PROP) where
@@ -303,7 +305,7 @@ class IntoAcc [BI PROP] {X : outParam Type} (Pacc : PROP)
 set_option synthInstance.checkSynthOrder false in
 /-- The type class used for the `iinv` tactic. -/
 @[ipm_class]
-class ElimInv [BI PROP] (φ : outParam Prop) (X : outParam Type)
+class ElimInv [BI PROP] [Quantifiers PROP] (φ : outParam Prop) (X : outParam Type)
     (Pinv : PROP) (Pin : outParam PROP) (Pout : outParam <| X → PROP)
     (close : Bool) (mPclose : outParam <| Option <| X → PROP)
     (Q : PROP) (Q' : outParam <| X → PROP) where

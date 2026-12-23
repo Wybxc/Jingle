@@ -14,7 +14,7 @@ open scoped Jingle.Internal
 public section
 open BI
 
-theorem tac_inv_elim [MoBI PROP]
+theorem tac_inv_elim [MoBI PROP] [Quantifiers PROP]
     {e e' e'' goal : PROP} {φ : Prop} {X : Type} {p close : Bool}
     {Pinv Pin : PROP} {mPclose : Option <| X → PROP} {Pout Q' : X → PROP}
     (inst : ElimInv φ X Pinv Pin Pout close mPclose goal Q')
@@ -67,6 +67,8 @@ private def iInvCore {u} {prop : Q(Type u)} {bi} {e}
   -- Find the hypothesis from the context
   let ⟨_, hyps', _, Pinv, _, _, pfEq⟩ := hyps.remove false ivar
 
+  let some _ ← ProofModeM.trySynthInstanceQ q(Quantifiers $prop)
+    | throwIPMError "this proof step needs quantifiers on {prop}"
   let φ ← mkFreshExprMVarQ q(Prop)
   let Pin : Q($prop) ← mkFreshExprMVarQ q($prop)
   let X : Q(Type) ← mkFreshExprMVarQ q(Type)

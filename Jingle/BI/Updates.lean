@@ -114,10 +114,10 @@ theorem bupd_or {P Q : PROP} : (|==> P) ∨ (|==> Q) ⊢ |==> (P ∨ Q) :=
 theorem bupd_and {P Q : PROP} : (|==> (P ∧ Q)) ⊢ (|==> P) ∧ (|==> Q) :=
   and_intro (mono and_elim_l) (mono and_elim_r)
 
-theorem bupd_exist {Φ : A → PROP} : (∃ x : A, |==> Φ x) ⊢ |==> ∃ x : A, Φ x :=
+theorem bupd_exist [Quantifiers PROP] {Φ : A → PROP} : (∃ x : A, |==> Φ x) ⊢ |==> ∃ x : A, Φ x :=
   exists_elim (mono <| exists_intro ·)
 
-theorem bupd_forall {Φ : A → PROP} :
+theorem bupd_forall [Quantifiers PROP] {Φ : A → PROP} :
     (|==> ∀ x, Φ x) ⊢ ∀ x, |==> Φ x :=
   forall_intro (mono <| forall_elim ·)
 
@@ -208,10 +208,10 @@ theorem fupd_or {E1 E2 : CoPset} {P Q : PROP} : (|={E1,E2}=> P) ∨ (|={E1,E2}=>
 theorem fupd_and {E1 E2 : CoPset} {P Q : PROP} : (|={E1,E2}=> P ∧ Q) ⊢ (|={E1,E2}=> P) ∧ (|={E1,E2}=> Q) :=
   and_intro (mono and_elim_l) (mono and_elim_r)
 
-theorem fupd_exist {E1 E2 : CoPset} {Φ : A → PROP} : (∃ a : A, |={E1,E2}=> Φ a) ⊢ |={E1,E2}=> ∃ a : A, Φ a :=
+theorem fupd_exist [Quantifiers PROP] {E1 E2 : CoPset} {Φ : A → PROP} : (∃ a : A, |={E1,E2}=> Φ a) ⊢ |={E1,E2}=> ∃ a : A, Φ a :=
   exists_elim (mono <| exists_intro ·)
 
-theorem fupd_forall {E1 E2 : CoPset} {Φ : A → PROP} :
+theorem fupd_forall [Quantifiers PROP] {E1 E2 : CoPset} {Φ : A → PROP} :
     (|={E1,E2}=> all fun a : A => Φ a) ⊢ all fun a : A => iprop(|={E1,E2}=> Φ a) :=
   forall_intro (mono <| forall_elim ·)
 
@@ -236,7 +236,7 @@ theorem fupd_mask_frame {E E' E1 E2 : CoPset} {P : PROP} :
   Tailored to eliminate updates of the form [|={E1,E1∖E2}=> Q] and provides a way to transform the
   closing view shift instead of letting you prove the same side-conditions twice. -/
 
-theorem fupd_mask_frame_acc {E E' E1 E2 : CoPset} {P Q : PROP} :
+theorem fupd_mask_frame_acc [Quantifiers PROP] {E E' E1 E2 : CoPset} {P Q : PROP} :
     E1 ⊆ E → (|={E1,E1 \ E2}=> Q) ⊢
     (Q -∗ |={E \ E2,E'}=> (∀ R, (|={E1 \ E2,E1}=> R) -∗ |={E \ E2,E}=> R) -∗ P) -∗
     (|={E,E'}=> P) := fun hE => by
